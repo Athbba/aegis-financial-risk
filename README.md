@@ -69,10 +69,21 @@ Recorded results and how they were run: [TESTING.md](TESTING.md).
 
 You need [Docker](https://docs.docker.com/get-docker/) with Compose v2.
 
+**macOS / Linux / Git Bash**
+
 ```bash
 git clone https://github.com/Athbba/aegis-financial-risk.git
 cd aegis-financial-risk
 cp .env.example .env          # then set DATABASE_PASSWORD in .env to any local password
+docker compose up --build -d
+```
+
+**Windows PowerShell**
+
+```powershell
+git clone https://github.com/Athbba/aegis-financial-risk.git
+cd aegis-financial-risk
+Copy-Item .env.example .env   # then set DATABASE_PASSWORD in .env to any local password
 docker compose up --build -d
 ```
 
@@ -107,3 +118,7 @@ Stop with `docker compose down` (your data is kept).
 ## Limitations
 
 AEGIS is an educational project, not a production financial system. It has no real market data, currencies other than USD, fees or slippage. Its risk measures are simplified, standard textbook methods. The deployment setup has been rehearsed locally only, not launched publicly. See [PROGRESS.md](PROGRESS.md) for what is not implemented.
+
+## License
+
+[MIT](LICENSE)
