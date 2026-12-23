@@ -36,12 +36,14 @@ find frontend/test-results -name phase5-synthetic-demo.png -exec sh -c 'name="$(
 python3 scripts/deployment-smoke.py --ca "$private/ca-cert" --output "$evidence/load.json"
 python3 scripts/rehearse-deployment-controls.py --env-file "$private/deployment.env" --ca "$private/ca-cert" --output "$evidence/controls.json"
 python3 scripts/rehearse-encrypted-recovery.py --env-file "$private/deployment.env" --output "$evidence/recovery.json"
-# Build the exact verified Phase 4 Java source on the same supported runtime for local rollback.
+# Build the exact rollback source on the same supported runtime. Keep this commit reachable from main,
+# and move it forward when its own dependencies gain a Critical/High finding (docs/PHASE5_SECURITY.md).
+baseline_commit=1da47a5c8ae00109c64e4fc98a0e6606da133c12
 baseline="$(mktemp -d /tmp/aegis-p5-baseline.XXXXXX)"
-git archive b3151f55bf63709808b6279eb3970972db3162aa backend | tar -x -C "$baseline"
+git archive "$baseline_commit" backend | tar -x -C "$baseline"
 mvn -B -ntp -f "$baseline/backend/pom.xml" -DskipTests package
 cp backend/Dockerfile "$baseline/backend/Dockerfile"
-docker build --target prebuilt --build-arg SOURCE_COMMIT=b3151f55bf63709808b6279eb3970972db3162aa -t aegis-p5-api:baseline "$baseline/backend"
+docker build --target prebuilt --build-arg SOURCE_COMMIT="$baseline_commit" -t aegis-p5-api:baseline "$baseline/backend"
 python3 scripts/rehearse-upgrade.py --env-file "$private/deployment.env" --ca "$private/ca-cert" --baseline-image "$(docker image inspect aegis-p5-api:baseline --format '{{.Id}}')" --output "$evidence/upgrade.json"
 # Enrollment is open ONLY for the isolated test window, then explicitly closed.
 sed -i 's/DEMO_ENROLLMENT=open/DEMO_ENROLLMENT=closed/' "$private/deployment.env"
@@ -57,4 +59,4 @@ python3 scripts/verify-closed-enrollment.py "$private/ca-cert" > "$evidence/enro
 docker compose config --format json | python3 scripts/validate-deployment.py > "$evidence/configuration-closed.json"
 scripts/scan-release-images.sh "$evidence" aegis-p5-api:rehearsal aegis-p5-ui:rehearsal aegis-p5-db:rehearsal
 
-scripts/scan-rollback-image.sh "$evidence" aegis-p5-api:baseline b3151f55bf63709808b6279eb3970972db3162aa
+scripts/scan-rollback-image.sh "$evidence" aegis-p5-api:baseline "$baseline_commit"

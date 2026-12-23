@@ -43,5 +43,5 @@ with tempfile.TemporaryDirectory(prefix='aegis-p5-upgrade-') as tmp:
   serve(candidate);verify();serve(a.baseline_image);verify();serve(candidate);verify()
  finally:
   serve(candidate)
- report={'status':'PASS','scope':'LOCAL_REHEARSAL','baselineImageId':a.baseline_image,'candidateImageId':candidate,'upgrade':'PASS','rollback':'PASS','returnToCandidate':'PASS','oneCommittedOrderRetained':True,'sameKeyRecoveryAfterReauthentication':True,'databaseDownMigration':False,'schemaVersion':'3 unchanged','note':'Baseline Phase 4 Java artifact repackaged on the supported Alpine runtime; no live environment touched.'}
+ report={'status':'PASS','scope':'LOCAL_REHEARSAL','baselineImageId':a.baseline_image,'candidateImageId':candidate,'upgrade':'PASS','rollback':'PASS','returnToCandidate':'PASS','oneCommittedOrderRetained':True,'sameKeyRecoveryAfterReauthentication':True,'databaseDownMigration':False,'schemaVersion':'3 unchanged','note':'Pinned rollback Java source repackaged on the supported Alpine runtime; no live environment touched.'}
  pathlib.Path(a.output).write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
