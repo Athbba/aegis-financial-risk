@@ -12,17 +12,9 @@ import {
   Legend,
 } from "recharts";
 import type { Allocation, ValuePoint, ValueSeries } from "./analyticsTypes";
+import { holdingColors } from "./assets";
 import { usd } from "./format";
 
-const colors = ["#d7b880", "#8bd3b7", "#91b7e5", "#b6a2d8", "#d69a85"];
-const knownColors: Record<string, string> = {
-  CASH: colors[0],
-  ALTA: colors[1],
-  BRIM: colors[2],
-  COVE: colors[3],
-};
-const componentColor = (symbol: string, index: number) =>
-  knownColors[symbol] ?? colors[index % colors.length];
 const shortDate = (value: string) =>
   new Date(value + "T12:00:00Z").toLocaleDateString("en-US", {
     month: "short",
@@ -167,11 +159,12 @@ export function AllocationChart({ allocation }: { allocation: Allocation }) {
         </p>
       </div>
     );
+  const colors = holdingColors(allocation.items.map((item) => item.symbol));
   const rows = allocation.items
-    .map((item, index) => ({
+    .map((item) => ({
       ...item,
       value: item.marketValue === null ? null : Number(item.marketValue),
-      color: componentColor(item.symbol, index),
+      color: colors[item.symbol],
     }))
     .filter((item) => item.value !== null && item.value > 0);
   return (
@@ -207,10 +200,10 @@ export function AllocationChart({ allocation }: { allocation: Allocation }) {
         </ResponsiveContainer>
       </div>
       <ul className="allocation-list" aria-label="Market-value allocation">
-        {allocation.items.map((item, i) => (
+        {allocation.items.map((item) => (
           <li key={item.symbol}>
             <span>
-              <i style={{ background: componentColor(item.symbol, i) }} />
+              <i style={{ background: colors[item.symbol] }} />
               {item.symbol === "CASH" ? "Available cash" : item.symbol}
             </span>
             <b>

@@ -125,7 +125,7 @@ export function Dashboard({
           </small>
         </div>
         <div className="sidebar-bottom">
-          <span className="status-dot" /> Synthetic dataset v1
+          <span className="status-dot" /> Synthetic datasets v1 and v2
           <small>2022 — 2025 · USD only</small>
         </div>
       </aside>
@@ -224,7 +224,7 @@ export function Dashboard({
               <h2>Your first decision starts here.</h2>
               <p>
                 Create a portfolio, choose your simulated capital, and explore
-                three fictional assets.
+                19 fictional stocks and an index fund.
               </p>
               <button className="primary" onClick={() => setCreating(true)}>
                 Create your first portfolio

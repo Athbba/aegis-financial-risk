@@ -43,3 +43,9 @@ Use one API and existing PostgreSQL/React infrastructure. A distinct HTTPS/priva
 Prefer the supported Alpine JRE publisher to carrying unused Ubuntu pebble. Remove only PostgreSQL gosu, whose root branch is eliminated by enforced non-root initialization; do not download a replacement privileged binary. Scan actual final images with visible Medium findings, immutable OCI checksums/source identity and a 48-hour DB freshness gate. Unknown scanner/network state is not a pass.
 
 Use a local CA to prove TLS rather than bypass certificate checks. Preserve account budgets while separating edge client identities. Enrollment is closed by default; local testing opens an explicit window. Preserve one-JVM session semantics and reauthentication; shared sessions/HA add no requirement for this scope. Backup schedules/templates do not establish off-host recovery: missing real destination, host and operator inputs remain release blockers. Accessibility fixes are limited to keyboard-reachable scroll regions; visual identity and financial engines are retained.
+
+## Phase 6 — a second dataset instead of better prices for the first
+
+Add correlated assets as a new dataset version rather than regenerate ALTA, BRIM and COVE. Executions store the price they settled at, so changing published closes would silently alter the valuation of existing portfolios. Checksums in the tests now fail if either dataset changes.
+
+Use a one-market, eight-sector factor model because every term can be explained and tested. Fitting real covariances would need licensed data and imply realism the simulator does not have. The index fund is an ordinary asset, which avoids a schema change and lets users trade it. Six-letter symbols cannot be US-listed tickers.

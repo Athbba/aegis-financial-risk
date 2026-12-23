@@ -29,11 +29,14 @@ Maven verify executes all JUnit suites through Surefire and packages the jar. Al
 | --- | --- | --- |
 | FinancialMathTest | 5 | HALF_EVEN settlement, invalid/sub-cent orders, multi-lot FIFO, remainder preservation, realized loss/overselling |
 | SyntheticPricesTest | 1 | Fixed-seed reproduction, 3,129 observations, symbols, positive four-decimal weekday closes/date bounds |
+| FactorPricesTest | 7 | Phase 6: fixed checksums for both datasets, 17,731 observations, correlation/volatility/shock ranges set before implementation, diversification against v1, index recalculation from published closes |
+| MarketDatasetIntegrationTest | 2 | Phase 6: loading v2 into a v1-only database leaves all nine tables' existing rows and the $997.52 valuation unchanged; new stocks and the index trade and support complete risk analysis |
 | PlatformIntegrationTest | 19 | Atomic funding/FIFO/reconciliation, rejections, idempotency, chronology/gaps, concurrent buys/sells/duplicates, ownership, CSRF/auth, validation, immutable history, repeatable seed, pagination, fault-injected rollback, OpenAPI strings |
 | ValuationEngineTest | 14 | Hand-verifiable $1,032/3.20% scenario, flat capital, future-trade exclusion, all/partial missing marks, closed positions, order-independent same-day aggregation, weekend gaps, losses, position rounding, endpoint vs capital return, undefined/zero denominators, reconciliation failures |
 | AnalyticsIntegrationTest | 16 | Real historical execution/allocation reconstruction; same required scenario; no trades; buy-only/multiple assets; partial/full sells; same day; weekday/weekend gaps; losses; range conventions/bounds; every new route's authentication/ownership; invalid parameters; hard execution cap; missing endpoints; V1-to-V2 preservation; zero-value allocation/range semantics |
 | RiskEngineTest | 11 | Pre-code SD/annualization, weekday alignment, cash weights, strict gaps even with enough samples, exact VaR ranks/minimums, peak/trough recovery, zero equity/rounding, null/invalid stress inputs and cash-only analytical zeros |
 | RiskIntegrationTest | 6 | PostgreSQL full-window metrics, dedicated endpoints, future trade/price exclusion, weekday gaps vs weekends, manual stress fixture/full-row immutability, every route ownership/auth/CSRF, date/window/scenario bounds |
+| Playwright (Phase 6) | 2 | One scenario × desktop/mobile: grouped asset picker, trades in five sectors and the index fund, distinct allocation colours, Risk Lab result |
 | Playwright | 8 | Four scenarios × desktop Chromium / Pixel 7 emulation: original trading/auth/history, missing execution prices, historical performance and Risk Lab/scenario comparison |
 
 Concurrency uses real PostgreSQL row locks and two threads. Fault injection rejects the final audit insert and checks every preceding financial write rolls back, then permits a same-key retry. These remain part of the full suite, not mocked approximations.

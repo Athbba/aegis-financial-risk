@@ -237,7 +237,7 @@ class EngineeringBenchmark {
             .orElse("Unavailable"));
     report.put(
         "inputs",
-        "Disposable PostgreSQL 17; 3 synthetic assets / 3129 persisted closes; 300 initial"
+        "Disposable PostgreSQL 17; 20 synthetic assets / 20860 persisted closes; 300 initial"
             + " executions plus 110 measured/warmup buys and 110 FIFO sells; 730 calendar days /"
             + " 521 risk shocks; 8 stress scenarios; 20-row history. In-process MockMvc request,"
             + " transaction, SQL and JSON time; no network or password verification. Serial"

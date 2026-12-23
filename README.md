@@ -8,13 +8,14 @@
 ![React + TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
 
-> **Simulation only.** All assets (ALTA, BRIM, COVE) and their prices are fictional, generated from a fixed seed for 2022–2025. There is no brokerage connection, no real money and no investment advice.
+> **Simulation only.** All 19 stocks, the index fund and their prices are fictional, generated from fixed seeds for 2022–2025. There is no brokerage connection, no real money and no investment advice.
 
 ![Portfolio desk: total value, profit and loss, value-over-time chart, allocation and holdings](docs/images/phase2-desktop.png)
 
 ## What you can do
 
 - **Trade.** Start with simulated cash and buy or sell at the historical closing price for any weekday from 2022 to 2025.
+- **Compare sectors.** Sixteen stocks in eight sectors share market and sector risk, so they fall together in a crash. An index fund tracks all 16, and three older stocks (ALTA, BRIM, COVE) move independently for contrast.
 - **Track performance.** See your portfolio's value on any date, profit and loss (realized and unrealized), a value-over-time chart and your cash/asset split.
 - **Measure risk.** The Risk Lab calculates volatility, Value at Risk (how much you could lose on a bad day, at 95% and 99% confidence) and your worst historical drop.
 - **Stress-test.** Ask "what if prices fell 25%?" or shock a single asset, and compare scenarios side by side without touching your real records.
@@ -49,8 +50,8 @@ An automated browser test proves it: it drops the server's response *after* the 
 
 ### Tested
 
-- **91 backend tests** (JUnit, including integration tests against a real PostgreSQL database with Testcontainers, no in-memory fakes).
-- **12 Playwright browser tests** on desktop and mobile against the full running stack.
+- **100 backend tests** (JUnit, including integration tests against a real PostgreSQL database with Testcontainers, no in-memory fakes).
+- **14 Playwright browser tests** on desktop and mobile against the full running stack.
 - GitHub Actions runs the backend tests, frontend build, formatting check and browser tests on every push.
 
 Recorded results and how they were run: [TESTING.md](TESTING.md).
@@ -107,6 +108,7 @@ Stop with `docker compose down` (your data is kept).
 | [Full project details](docs/PROJECT_DETAILS.md) | Every feature by phase, local development without Docker, reproduction steps |
 | [Architecture](ARCHITECTURE.md) | Modules, transaction flow, authentication, deployment boundaries |
 | [Financial assumptions](FINANCIAL_ASSUMPTIONS.md) | Rounding, FIFO formulas, synthetic data, missing prices |
+| [Market data model](docs/PHASE6_PLAN.md) | How correlated fictional prices are generated, with target ranges |
 | [Risk methodology](docs/PHASE3_RISK_SPEC.md) | Volatility, VaR and drawdown formulas with hand-calculated examples |
 | [API](API.md) | Endpoints, session/CSRF flow and retry rules |
 | [Data model](DATA_MODEL.md) | Tables, constraints and indexes |
