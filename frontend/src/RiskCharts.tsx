@@ -11,12 +11,13 @@ import {
   YAxis,
 } from "recharts";
 import type { Exposure, Returns } from "./riskTypes";
+import { holdingColors } from "./assets";
 import { usd } from "./format";
-const colors = ["#8bd3b7", "#91b7e5", "#b6a2d8", "#d7b880"];
 export function ExposureChart({ assets }: { assets: Exposure[] }) {
   const rows = assets
     .filter((a) => a.marketValue !== null)
     .map((a) => ({ name: a.symbol, value: Number(a.marketValue) }));
+  const colors = holdingColors(rows.map((r) => r.name));
   return (
     <figure aria-label="Asset and cash exposure chart">
       <ResponsiveContainer width="100%" height={220} minWidth={0}>
@@ -30,8 +31,8 @@ export function ExposureChart({ assets }: { assets: Exposure[] }) {
             stroke="#111824"
             isAnimationActive={false}
           >
-            {rows.map((r, i) => (
-              <Cell key={r.name} fill={colors[i % colors.length]} />
+            {rows.map((r) => (
+              <Cell key={r.name} fill={colors[r.name]} />
             ))}
           </Pie>
           <Tooltip

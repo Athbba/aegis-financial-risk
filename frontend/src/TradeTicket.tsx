@@ -4,6 +4,7 @@ import type { Portfolio, Quote, Execution } from "./api";
 import { Notice } from "./ui";
 import { loadIntent, saveIntent, clearIntent } from "./pendingOrder";
 import type { OrderIntent } from "./pendingOrder";
+import { groupAssets } from "./assets";
 import { usd, qty, priceUsd, message } from "./format";
 
 export function TradeTicket({
@@ -15,6 +16,7 @@ export function TradeTicket({
 }) {
   const [date, setDate] = useState(portfolio.lastTradeDate || "2025-12-31");
   const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [assets, setAssets] = useState<Quote[]>([]);
   const [symbol, setSymbol] = useState("ALTA");
   const [side, setSide] = useState<"BUY" | "SELL">("BUY");
   const [quantity, setQuantity] = useState("1");
@@ -79,7 +81,10 @@ export function TradeTicket({
     setError("");
     api<Quote[]>(`/assets?date=${date}`)
       .then((q) => {
-        if (!cancelled) setQuotes(q);
+        if (cancelled) return;
+        setQuotes(q);
+        // Kept while another date loads, so the asset list never empties mid-edit.
+        setAssets(q);
       })
       .catch((e) => {
         if (!cancelled) setError(message(e));
@@ -174,9 +179,18 @@ export function TradeTicket({
           <label>
             Fictional asset
             <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
-              <option value="ALTA">ALTA · Alta Systems</option>
-              <option value="BRIM">BRIM · Brim Infrastructure</option>
-              <option value="COVE">COVE · Cove Energy</option>
+              {!assets.some((a) => a.symbol === symbol) && (
+                <option value={symbol}>{symbol}</option>
+              )}
+              {groupAssets(assets).map(([group, members]) => (
+                <optgroup key={group} label={group}>
+                  {members.map((a) => (
+                    <option key={a.symbol} value={a.symbol}>
+                      {a.symbol} · {a.name.replace(" (fictional)", "")}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
           </label>
           <div className="field-grid">
