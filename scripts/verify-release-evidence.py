@@ -14,7 +14,7 @@ def verify(root):
     fresh(manifest['database']['UpdatedAt'])
     fresh(manifest['javaDatabase']['UpdatedAt'])
     if set(manifest['images'])!={'api','ui','database'}: raise ValueError('missing final image')
-    summary={}
+    summary={};blocked={}
     for name, evidence in manifest['images'].items():
         if evidence['sourceCommit']!=manifest['sourceCommit']: raise ValueError('image/source commit mismatch')
         scan=json.loads((root/(name+'-scan.json')).read_text())
@@ -32,7 +32,10 @@ def verify(root):
             if evidence['sha256'][suffix]!=digest: raise ValueError('artifact checksum mismatch')
         counts=collections.Counter(v['Severity'] for r in scan['Results'] for v in r.get('Vulnerabilities',[]))
         summary[name]=dict(counts)
-        if counts['CRITICAL'] or counts['HIGH']: raise ValueError('Critical/High finding: '+name)
+        blocked[name]=sorted({f"{v['Severity']} {v.get('VulnerabilityID')} {v.get('PkgName')} {v.get('InstalledVersion')}"
+                              for r in scan['Results'] for v in r.get('Vulnerabilities',[]) if v['Severity'] in ['CRITICAL','HIGH']})
+    if any(blocked.values()):
+        raise ValueError('Critical/High finding: '+'; '.join(name+': '+', '.join(found) for name,found in blocked.items() if found))
     return summary
 
 if __name__=='__main__':

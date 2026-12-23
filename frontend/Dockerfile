@@ -1,9 +1,14 @@
-FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:782bb89768cc87b7f95c18b95baa1af250e5d451f26794f59363540161147c01 AS runtime-base
+FROM nginx:stable-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682 AS runtime-base
 ARG SOURCE_COMMIT=unknown
 LABEL org.opencontainers.image.revision=$SOURCE_COMMIT
-# Neither configuration uses image_filter or loads its optional module.
-USER root
-RUN apk --no-network del nginx-module-image-filter
+# The digest fixes the publisher layers; Alpine security fixes released since then come from its signed repository.
+# Nginx itself stays at the publisher's pinned version. The slim image carries no optional modules.
+RUN apk upgrade --no-cache
+# Run without root: the PID and every temporary path must be under the writable /tmp mount.
+RUN sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' \
+      -e 's,^http {,http {\n    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;,' /etc/nginx/nginx.conf \
+    && grep -q '^pid /tmp/nginx.pid;' /etc/nginx/nginx.conf \
+    && [ "$(grep -c '_temp_path /tmp/' /etc/nginx/nginx.conf)" = 5 ]
 USER nginx
 COPY --chown=nginx:nginx --chmod=644 nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
