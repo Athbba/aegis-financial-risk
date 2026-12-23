@@ -12,6 +12,16 @@ A refreshed final scan initially found new **High CVE-2026-77214** and Medium CV
 
 Remaining **Medium** finding: zlib CVE-2026-85091 (`1.3.2-r0`, fix `1.3.2-r1`) in API/UI/database. The former Ubuntu distribution package is absent after the supported API base change, but that does not resolve Alpine's zlib finding. Fix availability is reported by the scanner; a current official-repository attempt was denied with proxy CONNECT **403**. No unverified mirror, stale-index override or TLS bypass was used. Compression libraries remain potentially relevant to serving software; do not call the Medium finding resolved or harmless. Rebuild from verified publisher/package fixes and rescan. Any new Critical/High blocks the gate regardless of reachability assessment.
 
+## Image refresh, December 2026
+
+New Critical/High findings published after the October rehearsal blocked the gate. The gate and its zero Critical/High rule are unchanged. This section supersedes the digests above; the earlier text is kept as history.
+
+- **Pinned bases:** API `eclipse-temurin:21-jre-alpine@sha256:5d7689f4…`, database `postgres:17-alpine3.24@sha256:b1a82bbd…` (17.12, kept on Alpine 3.24), UI `nginx:stable-alpine-slim@sha256:21922466…` (1.30.9). The Dockerfiles hold the full digests.
+- **UI publisher:** `nginxinc/nginx-unprivileged` had no patched stable release (1.30.6; fixed in 1.30.7). The UI now uses the official slim image. `frontend/Dockerfile` removes the `user` directive and moves the PID and temporary paths to `/tmp`, so it still runs as uid 101 on a read-only filesystem without capabilities.
+- **Alpine packages:** current publisher images still carry fixed-upstream findings, for example in busybox. Each Dockerfile runs `apk upgrade --no-cache` against Alpine's signed repository. Two builds of one commit can therefore contain different package versions. The recorded image ID, SBOM and OCI checksum identify the tested artifact, not the Dockerfile alone. Building the images needs access to `dl-cdn.alpinelinux.org`.
+- **Rollback source:** Phase 4 commit `b3151f5` packages Tomcat 11.0.25 (CVE-2026-118028) and Spring Boot 4.0.8 (CVE-2026-59414), both Critical, so it is no longer an acceptable rollback target. The baseline is `1da47a5`, the first commit with patched versions. Rolling back to Phase 4 is no longer rehearsed. Until `main` moves past that commit, the rehearsal swaps two images with the same backend source; it proves the procedure but not compatibility between versions.
+- **Gate output:** a blocked scan now names each finding instead of only the image.
+
 ## Evidence and fail-closed policy
 
 `install-release-scanners.sh` obtains pinned Trivy 0.76.0/Gitleaks 8.30.1 assets from official GitHub releases over validated TLS, verifies publisher SHA-256 manifests and supports linux/amd64. Runtime base references are registry digest-verified. Another architecture needs native verified tools and a separately tested platform; this rehearsal does not claim arm64 execution.

@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre-alpine@sha256:51ab5e3302e7141ce665ca3ea85e8b5cd648eafbc3c0c90dd79d6537684e4555 AS runtime-base
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 AS runtime-base
 ARG SOURCE_COMMIT=unknown
 LABEL org.opencontainers.image.revision=$SOURCE_COMMIT
 WORKDIR /app
@@ -6,6 +6,8 @@ WORKDIR /app
 # Remove optional font packages via the publisher APK database, never arbitrary shared-library deletion.
 RUN apk --no-network del fontconfig ttf-dejavu \
     && addgroup -S aegis && adduser -S -G aegis aegis
+# The digest fixes the publisher layers; Alpine security fixes released since then come from its signed repository.
+RUN apk upgrade --no-cache
 USER aegis
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]

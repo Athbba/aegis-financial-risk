@@ -26,5 +26,9 @@ for suffix in ['scan.json','sbom.json','oci.tar']:
  with (out/('rollback-'+suffix)).open('rb') as stream:checksums[suffix]=hashlib.file_digest(stream,'sha256').hexdigest()
 status='BLOCKED' if counts['HIGH'] or counts['CRITICAL'] else 'PASS'
 report={'status':status,'imageId':identity['Id'],'sourceCommit':expected,'platform':identity['Os']+'/'+identity['Architecture'],'counts':dict(counts),'sha256':checksums,'scanner':version}
-(out/'rollback.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report));assert status=='PASS'
+(out/'rollback.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+for r in scan['Results']:
+ for v in r.get('Vulnerabilities',[]):
+  if v['Severity'] in ['CRITICAL','HIGH']:print(v['Severity'],v['VulnerabilityID'],v['PkgName'],v['InstalledVersion'])
+assert status=='PASS'
 PY
