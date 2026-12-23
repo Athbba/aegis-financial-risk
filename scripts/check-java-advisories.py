@@ -51,5 +51,8 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
 args.output.write_text(json.dumps(results, indent=2) + "\n")
 errors = sum("error" in r for r in results)
 findings = sum(bool(r.get("advisories")) for r in results)
+for result in results:
+    for advisory in result.get("advisories", []):
+        print(f"{result['package']}@{result['version']}: {advisory['id']} ({advisory['severity']}) {advisory['summary']}")
 print(f"Checked {len(results)} resolved coordinates; {findings} affected packages; {errors} query errors.")
 sys.exit(2 if errors else 1 if findings else 0)
