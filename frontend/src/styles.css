@@ -1730,7 +1730,7 @@ footer span:last-child {
 }
 .risk-metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 .risk-metrics .metric {
@@ -2016,8 +2016,14 @@ footer span:last-child {
   font-size: 12px;
 }
 @media (max-width: 1200px) {
+  /* Two columns keep daily/95% measures left and annual/99% measures right. */
   .risk-metrics {
+    grid-auto-flow: column;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+  }
+  .risk-metrics .metric:first-child {
+    grid-column: auto;
   }
   .stress-layout {
     gap: 18px;
@@ -2090,4 +2096,84 @@ footer span:last-child {
   .nav-item + .nav-item {
     margin-top: 0;
   }
+}
+
+/* Phase 7: contribution, correlation and VaR backtest. */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.chart-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.chart-legend i.line {
+  height: 3px;
+}
+.chart-legend i.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.correlation-scroll {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+.correlation-scroll:focus-visible,
+.risk-lab .table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.risk-lab .correlation {
+  width: auto;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.risk-lab .correlation th,
+.risk-lab .correlation td {
+  padding: 9px 10px;
+  border: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.risk-lab .correlation tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+  text-align: left;
+}
+.risk-lab .correlation td {
+  min-width: 58px;
+  border-radius: 3px;
+  color: #f3f6fa;
+}
+.backtest-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 28px;
+  margin: 18px 0 4px;
+}
+.backtest-result strong {
+  font-size: 22px;
+  font-weight: 500;
+}
+.backtest-panel .scenario-buttons {
+  margin-top: 14px;
+}
+.backtest-panel .scenario-buttons [aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }

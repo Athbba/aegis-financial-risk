@@ -98,7 +98,7 @@ Two datasets are loaded side by side, and neither is ever rewritten.
 
 Analytics is bounded to 1,461 inclusive calendar days, 10,000 executions through the end date, and 100 distinct traded assets. Limits are rejected, not silently truncated. Bulk queries plus one chronological accounting pass avoid a database query per chart point. No valuation cache or precomputed snapshots are used, avoiding stale results after trades.
 
-Dividends, splits, corporate actions, interest, taxes, fees, spreads, slippage, liquidity, settlement delays, leverage, shorts, limit/open orders, FX and external market providers remain absent. All accepted simulated orders fill immediately at the documented close. Phase 3 volatility, historical VaR, drawdown and stress simulation are specified below; correlation matrices and variance attribution remain absent. No institution-grade risk forecasts are claimed. The existing HistoricalPriceProvider remains the seam for later licensed data with documented provenance/caching/failure rules; no paid API is required now.
+Dividends, splits, corporate actions, interest, taxes, fees, spreads, slippage, liquidity, settlement delays, leverage, shorts, limit/open orders, FX and external market providers remain absent. All accepted simulated orders fill immediately at the documented close. Phase 3 volatility, historical VaR, drawdown and stress simulation, and Phase 7 Expected Shortfall, risk contribution, correlation and VaR backtest, are specified below. Beta-linked stress remains absent. No institution-grade risk forecasts are claimed. The existing HistoricalPriceProvider remains the seam for later licensed data with documented provenance/caching/failure rules; no paid API is required now.
 
 
 ## Phase 3 risk and stress assumptions
@@ -114,3 +114,13 @@ Maximum drawdown uses the **actual reconstructed equity history**, with each day
 Positive-equity cash-only portfolios have analytically zero price volatility/VaR without invented observations. Zero equity makes risk percentages unavailable. An unpriced current holding makes current-exposure aggregates and stress unavailable. Every unavailable metric has null values and an explicit reason, rather than a fabricated zero.
 
 Stress leaves quantities/cash fixed and multiplies each selected close by (1 + effective shock/100). Each aggregate position is rounded HALF_EVEN to cents after repricing; individual contributions sum to the total signed change. This may differ by cents from historical risk's unrounded exposure-times-return P/L; the two conventions are deliberate and disclosed. Shocks range −100% to +100%, with at most four decimals, and cannot produce negative prices. Presets are illustrative broad selloff −10%, severe selloff −25%, relief rally +10% for every risky asset. Custom overrides replace the common shock for named held assets. No execution, funding, lot, ledger or audit history is changed.
+
+## Phase 7 risk analytics assumptions
+
+Formulas, minimum samples and acceptance values are in [PHASE7_PLAN.md](docs/PHASE7_PLAN.md). All four analyses reuse the Phase 3 return sample and unavailable states, hold the selected date's exposures fixed and treat cash as riskless.
+
+**Expected Shortfall** averages the worst n × (1 − c) losses, weighting the boundary loss by its fraction, with the same minimum samples as VaR. It is never below VaR. At 99% on the two-year default it averages about five observations, so it is uncertain.
+
+**Risk contribution** is weight × covariance with the portfolio ÷ portfolio variance. Shares sum to 100%, and a negative share offset the other holdings in that sample. The diversification effect compares portfolio volatility with the weighted sum of individual volatilities. **Correlation** is Pearson on daily returns and is undefined for a price that never moved. Both describe one sample. The synthetic data uses constant factor loadings, so its correlations do not rise in a crisis as real ones often do.
+
+**The VaR backtest** uses the full history since simulation start, not the chosen lookback. Each day's estimate comes only from the preceding 250 (95%) or 500 (99%) returns. A breach is a loss strictly above the estimate. Kupiec's test at 5% significance gives the verdict; it ignores clustering, and about five expected breaches at 99% make that verdict weak. The backtest applies current holdings to past prices, so it checks the method, not the user's realized history.

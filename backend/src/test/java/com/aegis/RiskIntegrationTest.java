@@ -92,7 +92,7 @@ class RiskIntegrationTest {
     assertThat(s.analysis().var99().usd()).isZero();
     assertThat(s.analysis().concentration()).isEqualByComparingTo(".13");
     assertThat(s.drawdown().percent()).isZero();
-    for (String endpoint : List.of("summary", "returns", "drawdown"))
+    for (String endpoint : List.of("summary", "returns", "drawdown", "backtest"))
       mvc.perform(
               get("/api/portfolios/" + f.portfolio() + "/risk/" + endpoint).with(user(f.email())))
           .andExpect(status().isOk());
@@ -214,7 +214,7 @@ class RiskIntegrationTest {
   void ownershipAuthenticationAndCsrfApplyToEveryRiskEndpoint() throws Exception {
     var owner = fixture();
     var other = fixture();
-    for (String endpoint : List.of("summary", "returns", "drawdown")) {
+    for (String endpoint : List.of("summary", "returns", "drawdown", "backtest")) {
       String url = "/api/portfolios/" + owner.portfolio() + "/risk/" + endpoint;
       mvc.perform(get(url).with(user(other.email()))).andExpect(status().isNotFound());
       mvc.perform(get(url)).andExpect(status().isUnauthorized());
@@ -233,6 +233,52 @@ class RiskIntegrationTest {
         .andExpect(status().isForbidden());
     mvc.perform(post(url).with(csrf()).contentType("application/json").content(body))
         .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void phase7AnalyticsAreServedWithoutChangingFinancialRows() throws Exception {
+    var f = fixture();
+    buy(f, "NOVARA", "2", "2025-12-31");
+    buy(f, "GRIDUM", "3", "2025-12-31");
+    var before = financialState(f.portfolio());
+    String base = "/api/portfolios/" + f.portfolio() + "/risk/";
+    mvc.perform(get(base + "summary").with(user(f.email())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.analysis.expectedShortfall95.status").value("COMPLETE"))
+        .andExpect(jsonPath("$.analysis.expectedShortfall99.usd").isString())
+        .andExpect(jsonPath("$.analysis.contributions.assets.length()").value(2))
+        .andExpect(jsonPath("$.analysis.contributions.assets[0].riskPercent").isString())
+        .andExpect(jsonPath("$.analysis.correlation.values[0][0]").value("1.0000"));
+    mvc.perform(get(base + "backtest").with(user(f.email())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.from").value("2022-01-03"))
+        .andExpect(jsonPath("$.results[0].tested").value(792))
+        .andExpect(jsonPath("$.results[1].tested").value(542))
+        .andExpect(jsonPath("$.results[0].points[0].varPercent").isString());
+    assertThat(financialState(f.portfolio())).isEqualTo(before);
+  }
+
+  @Test
+  void backtestReportsStatesAndValidatesTheDate() throws Exception {
+    var cash = fixture();
+    assertThat(risk.backtest(cash.user(), cash.portfolio(), date("2025-12-31")).results())
+        .extracting(VarBacktest.Coverage::status)
+        .containsOnly("CASH_ONLY");
+    buy(cash, "RSKA", "3", "2022-01-03");
+    assertThat(risk.backtest(cash.user(), cash.portfolio(), date("2025-12-31")).results())
+        .extracting(VarBacktest.Coverage::status)
+        .containsOnly("ZERO_VOLATILITY");
+    assertThat(risk.backtest(cash.user(), cash.portfolio(), date("2022-06-01")).results())
+        .extracting(VarBacktest.Coverage::status)
+        .containsOnly("INSUFFICIENT_OBSERVATIONS");
+    assertThat(risk.backtest(cash.user(), cash.portfolio(), date("2024-01-06")).results())
+        .extracting(VarBacktest.Coverage::status)
+        .containsOnly("MISSING_PRICES");
+    for (String query : List.of("2026-01-01", "2021-12-31"))
+      mvc.perform(
+              get("/api/portfolios/" + cash.portfolio() + "/risk/backtest?date=" + query)
+                  .with(user(cash.email())))
+          .andExpect(status().isUnprocessableEntity());
   }
 
   @Test

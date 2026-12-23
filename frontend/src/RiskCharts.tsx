@@ -3,14 +3,17 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
+  Line,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import type { Exposure, Returns } from "./riskTypes";
+import type { Coverage, Exposure, Returns } from "./riskTypes";
 import { holdingColors } from "./assets";
 import { usd } from "./format";
 export function ExposureChart({ assets }: { assets: Exposure[] }) {
@@ -171,6 +174,172 @@ export function GainLossChart({
       </ResponsiveContainer>
       <figcaption className="help">
         Signed hypothetical gain / loss in USD. Cash contributes $0.00.
+      </figcaption>
+    </figure>
+  );
+}
+const tooltipStyle = {
+  background: "#111824",
+  borderColor: "#455368",
+  color: "#e4e8ef",
+};
+const percent = (v: unknown) => `${Number(v).toFixed(2)}%`;
+const moneyColor = "#338ced",
+  riskColor = "#d28e05",
+  breachColor = "#f5a7a9";
+export function ContributionChart({
+  rows,
+}: {
+  rows: { symbol: string; weightPercent: string; riskPercent: string }[];
+}) {
+  return (
+    <figure aria-label="Share of money compared with share of risk">
+      <ul className="chart-legend">
+        <li>
+          <i style={{ background: moneyColor }} />
+          Share of money
+        </li>
+        <li>
+          <i style={{ background: riskColor }} />
+          Share of risk
+        </li>
+      </ul>
+      <ResponsiveContainer
+        width="100%"
+        height={Math.max(150, rows.length * 44 + 30)}
+        minWidth={0}
+      >
+        <BarChart
+          data={rows.map((r) => ({
+            name: r.symbol,
+            money: Number(r.weightPercent),
+            risk: Number(r.riskPercent),
+          }))}
+          layout="vertical"
+          accessibilityLayer
+          barGap={2}
+          margin={{ left: 0, right: 20 }}
+        >
+          <CartesianGrid horizontal={false} stroke="#273141" />
+          <XAxis
+            type="number"
+            tick={{ fill: "#a3afc2", fontSize: 10 }}
+            tickFormatter={(v) => `${v}%`}
+          />
+          <YAxis
+            type="category"
+            dataKey="name"
+            width={62}
+            interval={0}
+            tick={{ fill: "#a3afc2", fontSize: 10 }}
+          />
+          <Tooltip
+            formatter={percent}
+            contentStyle={tooltipStyle}
+            itemStyle={{ color: "#e4e8ef" }}
+            cursor={{ fill: "#27314155" }}
+          />
+          <ReferenceLine x={0} stroke="#65748b" />
+          <Bar
+            dataKey="money"
+            name="Share of money"
+            fill={moneyColor}
+            barSize={12}
+            radius={[0, 3, 3, 0]}
+            isAnimationActive={false}
+          />
+          <Bar
+            dataKey="risk"
+            name="Share of risk"
+            fill={riskColor}
+            barSize={12}
+            radius={[0, 3, 3, 0]}
+            isAnimationActive={false}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </figure>
+  );
+}
+export function BacktestChart({ result }: { result: Coverage }) {
+  const rows = result.points.map((p) => ({
+    date: p.date,
+    value: Number(p.returnPercent),
+    limit: -Number(p.varPercent),
+    breach: p.breach ? Number(p.returnPercent) : null,
+  }));
+  return (
+    <figure
+      aria-label={`Daily returns against the ${result.confidence}% VaR estimate`}
+    >
+      <ul className="chart-legend">
+        <li>
+          <i className="line" style={{ background: moneyColor }} />
+          Daily hypothetical return
+        </li>
+        <li>
+          <i className="line" style={{ background: riskColor }} />
+          VaR estimate, shown as a loss
+        </li>
+        <li>
+          <i className="dot" style={{ background: breachColor }} />
+          Breach
+        </li>
+      </ul>
+      <ResponsiveContainer width="100%" height={280} minWidth={0}>
+        <ComposedChart
+          data={rows}
+          accessibilityLayer
+          margin={{ left: 0, right: 10, bottom: 5 }}
+        >
+          <CartesianGrid vertical={false} stroke="#273141" />
+          <XAxis
+            dataKey="date"
+            minTickGap={50}
+            tick={{ fill: "#a3afc2", fontSize: 10 }}
+          />
+          <YAxis
+            width={42}
+            tick={{ fill: "#a3afc2", fontSize: 10 }}
+            tickFormatter={(v) => `${v}%`}
+          />
+          <Tooltip
+            formatter={percent}
+            contentStyle={tooltipStyle}
+            itemStyle={{ color: "#e4e8ef" }}
+          />
+          <ReferenceLine y={0} stroke="#65748b" />
+          <Line
+            dataKey="value"
+            name="Return"
+            stroke={moneyColor}
+            strokeWidth={1}
+            dot={false}
+            activeDot={{ r: 4 }}
+            isAnimationActive={false}
+          />
+          <Line
+            dataKey="limit"
+            name="VaR estimate"
+            stroke={riskColor}
+            strokeWidth={2}
+            dot={false}
+            activeDot={false}
+            isAnimationActive={false}
+          />
+          <Line
+            dataKey="breach"
+            name="Breach"
+            stroke="none"
+            dot={{ r: 4, fill: breachColor, stroke: "#111824", strokeWidth: 2 }}
+            activeDot={false}
+            isAnimationActive={false}
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+      <figcaption className="help">
+        One point per tested weekday. Focus and use arrow keys; every breach is
+        listed below.
       </figcaption>
     </figure>
   );

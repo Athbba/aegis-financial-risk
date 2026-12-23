@@ -7,7 +7,7 @@ import java.math.*;
 import java.time.*;
 import java.util.*;
 
-/** Pure historical risk and non-mutating repricing. See docs/PHASE3_RISK_SPEC.md. */
+/** Pure historical risk and non-mutating repricing. See PHASE3_RISK_SPEC.md and PHASE7_PLAN.md. */
 public final class RiskEngine {
   private static final BigDecimal HUNDRED = new BigDecimal("100");
   private static final BigDecimal ZERO = new BigDecimal("0.00");
@@ -42,8 +42,12 @@ public final class RiskEngine {
       Metric annualVolatility,
       VaR var95,
       VaR var99,
+      VaR expectedShortfall95,
+      VaR expectedShortfall99,
       List<Exposure> assets,
-      BigDecimal concentration) {}
+      BigDecimal concentration,
+      RiskDecomposition.Contributions contributions,
+      RiskDecomposition.Correlation correlation) {}
 
   public record Drawdown(
       String status,
@@ -148,8 +152,10 @@ public final class RiskEngine {
     var losses = points.stream().map(Shock::lossUsd).toList();
     Metric daily = metric(state, portfolioReturns, false),
         annual = metric(state, portfolioReturns, true);
-    VaR v95 = tail(state, losses, s.totalValue(), 95),
-        v99 = tail(state, losses, s.totalValue(), 99);
+    VaR v95 = tail(state, losses, s.totalValue(), 95, false),
+        v99 = tail(state, losses, s.totalValue(), 99, false),
+        es95 = tail(state, losses, s.totalValue(), 95, true),
+        es99 = tail(state, losses, s.totalValue(), 99, true);
     List<Exposure> assets = new ArrayList<>();
     BigDecimal concentration = BigDecimal.ZERO;
     for (var p : held) {
@@ -177,10 +183,14 @@ public final class RiskEngine {
         annual,
         v95,
         v99,
+        es95,
+        es99,
         List.copyOf(assets),
         s.totalValue() == null || s.totalValue().signum() == 0
             ? null
-            : concentration.setScale(8, ROUND));
+            : concentration.setScale(8, ROUND),
+        RiskDecomposition.contributions(state, held, s.totalValue(), points),
+        RiskDecomposition.correlation(state, held, points));
   }
 
   private static Metric metric(String state, List<BigDecimal> sample, boolean annual) {
@@ -189,8 +199,15 @@ public final class RiskEngine {
   }
 
   private static VaR tail(
-      String state, List<BigDecimal> losses, BigDecimal equity, int confidence) {
-    if (state.equals("COMPLETE")) return var(losses, equity, confidence);
+      String state,
+      List<BigDecimal> losses,
+      BigDecimal equity,
+      int confidence,
+      boolean shortfall) {
+    if (state.equals("COMPLETE"))
+      return shortfall
+          ? expectedShortfall(losses, equity, confidence)
+          : var(losses, equity, confidence);
     return new VaR(
         state,
         state.equals("CASH_ONLY") ? ZERO : null,
@@ -218,15 +235,41 @@ public final class RiskEngine {
   }
 
   public static VaR var(List<BigDecimal> losses, BigDecimal equity, int confidence) {
+    return tailLoss(losses, equity, confidence, false);
+  }
+
+  /** Mean of the worst (1 − confidence) share of losses, weighting the boundary loss. */
+  public static VaR expectedShortfall(List<BigDecimal> losses, BigDecimal equity, int confidence) {
+    return tailLoss(losses, equity, confidence, true);
+  }
+
+  private static VaR tailLoss(
+      List<BigDecimal> losses, BigDecimal equity, int confidence, boolean shortfall) {
     if (confidence != 95 && confidence != 99)
       throw new IllegalArgumentException("Supported confidence: 95 or 99");
     int min = confidence == 95 ? 100 : 500, n = losses.size();
     if (equity.signum() == 0) return new VaR("ZERO_EQUITY", null, null, n, min);
     if (n < min) return new VaR("INSUFFICIENT_OBSERVATIONS", null, null, n, min);
-    List<BigDecimal> sorted = losses.stream().sorted().toList();
-    int rank = (confidence * n + 99) / 100;
-    BigDecimal loss = sorted.get(rank - 1).max(BigDecimal.ZERO);
+    BigDecimal loss =
+        shortfall ? tailMean(losses, confidence) : nearestRank(losses, confidence);
     return new VaR("COMPLETE", loss.setScale(2, ROUND), pct(loss, equity), n, min);
+  }
+
+  /** Loss at one-based ascending rank ceil(confidence × n), floored at zero. */
+  static BigDecimal nearestRank(List<BigDecimal> losses, int confidence) {
+    int rank = (confidence * losses.size() + 99) / 100;
+    return losses.stream().sorted().toList().get(rank - 1).max(BigDecimal.ZERO);
+  }
+
+  private static BigDecimal tailMean(List<BigDecimal> losses, int confidence) {
+    BigDecimal size = BigDecimal.valueOf((long) losses.size() * (100 - confidence), 2);
+    int whole = size.intValue();
+    var worst = losses.stream().sorted(Comparator.reverseOrder()).limit(whole + 1L).toList();
+    BigDecimal sum = BigDecimal.ZERO;
+    for (int i = 0; i < whole; i++) sum = sum.add(worst.get(i));
+    BigDecimal fraction = size.subtract(BigDecimal.valueOf(whole));
+    if (fraction.signum() > 0) sum = sum.add(worst.get(whole).multiply(fraction));
+    return ratio(sum, size).max(BigDecimal.ZERO);
   }
 
   public static Drawdown drawdown(LocalDate from, LocalDate to, List<Point> points) {

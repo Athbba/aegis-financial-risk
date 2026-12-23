@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useId, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { api } from "./api";
 import type { Portfolio } from "./api";
 import type {
@@ -11,6 +11,12 @@ import type {
 } from "./riskTypes";
 import { message, priceUsd, usd } from "./format";
 import { Notice, Pagination } from "./ui";
+import { money, pct, reason, TableScroll, Term } from "./riskUi";
+import {
+  BacktestPanel,
+  ContributionPanel,
+  CorrelationPanel,
+} from "./RiskInsights";
 const ExposureChart = lazy(() =>
   import("./RiskCharts").then((m) => ({ default: m.ExposureChart })),
 );
@@ -20,36 +26,6 @@ const DistributionChart = lazy(() =>
 const GainLossChart = lazy(() =>
   import("./RiskCharts").then((m) => ({ default: m.GainLossChart })),
 );
-const pct = (v: string | null) =>
-  v === null ? "Unavailable" : `${Number(v).toFixed(2)}%`;
-const money = (v: string | null) => (v === null ? "Unavailable" : usd(v));
-const reason = (s: string) =>
-  ({
-    COMPLETE: "Complete aligned sample",
-    CASH_ONLY: "Cash only · zero asset-price exposure",
-    MISSING_PRICES: "Exact selected-date prices are missing",
-    MISSING_HISTORY: "Missing weekday history · sample estimates unavailable",
-    MISSING_VALUATIONS: "Incomplete weekday equity history",
-    ZERO_EQUITY: "Zero equity · percentage undefined",
-    INSUFFICIENT_OBSERVATIONS: "Insufficient observations",
-  })[s] ?? s;
-function Term({ name, children }: { name: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <span className="risk-term">
-      <button
-        type="button"
-        aria-label={`Explain ${name}`}
-        aria-describedby={id}
-      >
-        ?
-      </button>
-      <span id={id} role="tooltip">
-        {children}
-      </span>
-    </span>
-  );
-}
 function VolCard({
   title,
   metric,
@@ -82,17 +58,26 @@ function VolCard({
     </article>
   );
 }
-function VarCard({ confidence, value }: { confidence: number; value: VaR }) {
+function LossCard({
+  title,
+  term,
+  explanation,
+  testId,
+  value,
+}: {
+  title: string;
+  term: string;
+  explanation: string;
+  testId: string;
+  value: VaR;
+}) {
   return (
     <article className="metric panel">
       <span>
-        One-day historical VaR · {confidence}%
-        <Term name={`VaR ${confidence}%`}>
-          Nearest-rank {confidence}th percentile of hypothetical USD losses
-          under past shocks. VaR is not the maximum possible loss.
-        </Term>
+        {title}
+        <Term name={term}>{explanation}</Term>
       </span>
-      <strong data-testid={`risk-var${confidence}`}>{money(value.usd)}</strong>
+      <strong data-testid={testId}>{money(value.usd)}</strong>
       <small>
         {value.percent !== null
           ? `${pct(value.percent)} of selected equity · `
@@ -103,6 +88,34 @@ function VarCard({ confidence, value }: { confidence: number; value: VaR }) {
           : ""}
       </small>
     </article>
+  );
+}
+function VarCard({ confidence, value }: { confidence: number; value: VaR }) {
+  return (
+    <LossCard
+      title={`One-day historical VaR · ${confidence}%`}
+      term={`VaR ${confidence}%`}
+      explanation={`Nearest-rank ${confidence}th percentile of hypothetical USD losses under past shocks. VaR is not the maximum possible loss.`}
+      testId={`risk-var${confidence}`}
+      value={value}
+    />
+  );
+}
+function ShortfallCard({
+  confidence,
+  value,
+}: {
+  confidence: number;
+  value: VaR;
+}) {
+  return (
+    <LossCard
+      title={`Expected Shortfall · ${confidence}%`}
+      term={`Expected Shortfall ${confidence}%`}
+      explanation={`Average hypothetical USD loss on the worst ${100 - confidence}% of past days. VaR marks where those days start; this shows how bad they are on average.`}
+      testId={`risk-es${confidence}`}
+      value={value}
+    />
   );
 }
 export function RiskLab({
@@ -245,13 +258,21 @@ export function RiskLab({
               title="Daily historical volatility"
               metric={data.analysis.dailyVolatility}
             />
+            <VarCard confidence={95} value={data.analysis.var95} />
+            <ShortfallCard
+              confidence={95}
+              value={data.analysis.expectedShortfall95}
+            />
             <VolCard
               title="Annualized volatility"
               metric={data.analysis.annualVolatility}
               annual
             />
-            <VarCard confidence={95} value={data.analysis.var95} />
             <VarCard confidence={99} value={data.analysis.var99} />
+            <ShortfallCard
+              confidence={99}
+              value={data.analysis.expectedShortfall99}
+            />
           </div>
           <div className="risk-grid">
             <section className="panel risk-panel">
@@ -275,7 +296,7 @@ export function RiskLab({
                   Exposure chart unavailable without positive, complete equity.
                 </p>
               )}
-              <div className="table-wrap">
+              <TableScroll label="Risk exposures and per-asset volatility, scrollable">
                 <table aria-label="Risk exposures and per-asset volatility">
                   <thead>
                     <tr>
@@ -300,7 +321,7 @@ export function RiskLab({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
               <p className="help">
                 Concentration Σw²:{" "}
                 {data.analysis.concentration === null
@@ -332,6 +353,15 @@ export function RiskLab({
               </p>
             </section>
           </div>
+          <div className="risk-grid">
+            <ContributionPanel analysis={data.analysis} />
+            <CorrelationPanel correlation={data.analysis.correlation} />
+          </div>
+          <BacktestPanel
+            key={`backtest:${portfolio.id}:${data.date}:${revision}`}
+            id={portfolio.id}
+            date={data.date}
+          />
           <section className="panel drawdown-panel">
             <div>
               <p className="eyebrow">ACTUAL RECONSTRUCTED SIMULATED HISTORY</p>
@@ -375,7 +405,7 @@ export function RiskLab({
               Valid aligned shocks only; incomplete samples are not used for
               reported estimates. Loss is signed: negative means a gain.
             </p>
-            <div className="table-wrap">
+            <TableScroll label="Historical risk observations, scrollable">
               <table aria-label="Historical risk observations">
                 <thead>
                   <tr>
@@ -396,7 +426,7 @@ export function RiskLab({
                     ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
             <Pagination
               page={page}
               size={20}
@@ -435,6 +465,20 @@ export function RiskLab({
                 to cents. Return calculations retain 18 decimal places;
                 statistical square roots use floating point. No future
                 observations or trades enter this analysis.
+              </p>
+              <p>
+                Expected Shortfall averages the worst (1 − confidence) × n
+                losses, weighting the boundary loss by its fraction, with the
+                same minimum samples as VaR. Risk share is weight × covariance
+                with the portfolio ÷ portfolio variance; shares sum to 100%.
+                Correlation is Pearson on daily returns. Both need 30
+                observations.
+              </p>
+              <p>
+                The backtest estimates each day’s VaR from the 250 (95%) or 500
+                (99%) returns before it and counts strictly larger losses. The
+                verdict is Kupiec’s test at 5% significance, which ignores
+                whether breaches cluster.
               </p>
               <p>
                 The lookback is calendar days, clipped at simulation start; the
@@ -740,7 +784,7 @@ function StressLab({ id, data }: { id: string; data: RiskSummary }) {
           </div>
           {results && (
             <>
-              <div className="table-wrap">
+              <TableScroll label="Stress scenario comparison, scrollable">
                 <table aria-label="Stress scenario comparison">
                   <thead>
                     <tr>
@@ -785,7 +829,7 @@ function StressLab({ id, data }: { id: string; data: RiskSummary }) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
               {active && (
                 <div className="stress-breakdown">
                   <h3>{active.name}: assumptions & asset contributions</h3>
@@ -795,7 +839,7 @@ function StressLab({ id, data }: { id: string; data: RiskSummary }) {
                     the default shock. Cash has no price shock; prices cannot go
                     below zero.
                   </p>
-                  <div className="table-wrap">
+                  <TableScroll label="Stress asset assumptions and contributions, scrollable">
                     <table aria-label="Stress asset assumptions and contributions">
                       <thead>
                         <tr>
@@ -820,7 +864,7 @@ function StressLab({ id, data }: { id: string; data: RiskSummary }) {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </TableScroll>
                   {active.assets.length > 0 && (
                     <Suspense
                       fallback={<p role="status">Loading contributions…</p>}

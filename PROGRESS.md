@@ -93,3 +93,9 @@ The specification and acceptance ranges in [PHASE6_PLAN.md](docs/PHASE6_PLAN.md)
 Allocation and exposure charts now use one validated palette: seven asset colours plus cash, then a neutral for further holdings, which the adjacent lists identify.
 
 Verification: **100 backend tests** and **14 desktop/mobile browser tests** passed locally. Not included: Expected Shortfall, correlation matrix, beta-linked stress, benchmark comparison, fees and slippage, real market data.
+
+## Phase 7 risk analytics
+
+The formulas and acceptance values in [PHASE7_PLAN.md](docs/PHASE7_PLAN.md) were fixed from an independent prototype before implementation. Delivered: Expected Shortfall, risk contribution with diversification effect, a correlation matrix and a rolling VaR backtest with Kupiec's test. No schema migration; existing metrics are unchanged. Risk Lab tables that scroll sideways on small screens now take keyboard focus.
+
+Verification: **115 backend tests** and **16 desktop/mobile browser tests** passed locally. Not included: beta-linked stress, breach-clustering tests, benchmark comparison, fees and slippage.
