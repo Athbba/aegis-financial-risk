@@ -43,6 +43,15 @@ public class AnalyticsController {
     return analytics.performance(auth.id(user), id, from, to);
   }
 
+  @GetMapping("/benchmark")
+  AnalyticsService.Benchmark benchmark(
+      Authentication user,
+      @PathVariable UUID id,
+      @RequestParam LocalDate from,
+      @RequestParam LocalDate to) {
+    return analytics.benchmark(auth.id(user), id, from, to);
+  }
+
   @GetMapping("/holdings")
   AnalyticsService.Holdings holdings(
       Authentication user,

@@ -32,6 +32,14 @@ public class AnalyticsRepository {
     return amounts.getFirst();
   }
 
+  /** Null before the first execution. */
+  public LocalDate firstTrade(UUID portfolio) {
+    return jdbc.queryForObject(
+        "select min(price_date) from executed_order where portfolio_id=?",
+        LocalDate.class,
+        portfolio);
+  }
+
   public List<ValuationEngine.Event> events(UUID portfolio, LocalDate to) {
     var result =
         jdbc.query(

@@ -3,6 +3,7 @@ import type React from "react";
 import { api } from "./api";
 import type { Portfolio } from "./api";
 import type { Performance, Valuation, ValueSeries } from "./analyticsTypes";
+import { BenchmarkPanel } from "./BenchmarkPanel";
 import { Notice } from "./ui";
 import { usd, qty, priceUsd, message } from "./format";
 const PerformanceChart = lazy(() =>
@@ -76,6 +77,12 @@ export function AnalyticsPanel({
     setTo(END);
     setFormError("");
     setRange({ from: nextFrom, to: END });
+  }
+  function compareSince(date: string) {
+    setFrom(date);
+    setTo(range.to);
+    setFormError("");
+    setRange({ from: date, to: range.to });
   }
   return (
     <section
@@ -255,6 +262,13 @@ export function AnalyticsPanel({
               </p>
             </section>
           </div>
+          <BenchmarkPanel
+            id={portfolio.id}
+            from={range.from}
+            to={range.to}
+            revision={revision}
+            onCompareSince={compareSince}
+          />
           <MarkedHoldings summary={data.summary} />
         </>
       )}

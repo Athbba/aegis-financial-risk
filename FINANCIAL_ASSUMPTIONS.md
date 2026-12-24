@@ -59,7 +59,7 @@ For user-selected inclusive endpoints a and b:
 
 `period_return_percent = 100 × period_change / total_value(a)`
 
-Both endpoints are end-of-day. The range return excludes changes before/within the first day's closing baseline; since-start return always compares against opening initial capital. A single-date complete range has zero endpoint change but insufficient observations for a trend chart. A zero starting value makes range percentage null with ZERO_START_VALUE; absolute change remains available. No investment-return annualization, benchmark, time weighting or money weighting is implemented or claimed; Phase 3 annualizes volatility only. If cash flows are added later, this return convention must be revisited before use.
+Both endpoints are end-of-day. The range return excludes changes before/within the first day's closing baseline; since-start return always compares against opening initial capital. A single-date complete range has zero endpoint change but insufficient observations for a trend chart. A zero starting value makes range percentage null with ZERO_START_VALUE; absolute change remains available. No investment-return annualization, time weighting or money weighting is implemented or claimed; Phase 9 adds an index comparison below; Phase 3 annualizes volatility only. If cash flows are added later, this return convention must be revisited before use.
 
 Individual positions expose realized, unrealized and total P/L. `unrealizedReturnPercent` divides unrealized P/L by the **remaining** cost basis, not cumulative portfolio funding. It is not a lifecycle/annualized asset return.
 
@@ -132,3 +132,9 @@ Formulas, states and acceptance values are in [PHASE8_PLAN.md](docs/PHASE8_PLAN.
 The margin of error is 1.96 standard errors and assumes steady, independent errors. It describes the estimate of the average relationship, not how far one day can stray from it: the market explains about 22–58% of a v2 stock's daily movement. The generated sensitivities are constant, so a longer sample is better here; real ones change, often in a crisis. AEGIDX contains each v2 stock at 1/16 weight, which slightly raises measured sensitivity. ALTA, BRIM and COVE were generated without market risk and show no clear link.
 
 Replays apply a fall's actual moves to the selected date's holdings, beside an estimate from returns before that fall. The largest fall in the data is about 9% over two days, so larger moves extrapolate beyond the evidence.
+
+## Phase 9 benchmark assumptions
+
+Formulas, states and acceptance values are in [PHASE9_PLAN.md](docs/PHASE9_PLAN.md). The benchmark is AEGIDX: the portfolio's value at the first weekday close in the range, held in the index at its closes without costs. Returns are simple returns between the first and last weekday closes, which is sufficient because portfolios have no later deposits or withdrawals. The difference is in percentage points. The worst drop is the Phase 3 maximum drawdown of each series.
+
+Tracking error is √252 × the sample standard deviation of daily return differences, with at least 30 pairs. It measures how differently the two moved, not which did better. Cash held before the first trade counts in the portfolio's return, so the page offers a comparison from the first trade. A better result over one period is not evidence of skill, and AEGIDX is equal-weighted and rebalanced daily for free, which no real fund can do.

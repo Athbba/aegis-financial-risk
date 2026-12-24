@@ -222,3 +222,83 @@ export function AllocationChart({ allocation }: { allocation: Allocation }) {
     </>
   );
 }
+export function BenchmarkChart({
+  points,
+}: {
+  points: { date: string; portfolio: string; benchmark: string }[];
+}) {
+  return (
+    <figure
+      className="equity-chart"
+      aria-label="Portfolio value compared with the index"
+    >
+      <figcaption className="sr-only">
+        End-of-day USD value of the portfolio and of the same starting amount
+        held in the AEGIDX index fund. Focus the chart and use arrow keys.
+      </figcaption>
+      <ResponsiveContainer width="100%" height={280} minWidth={0}>
+        <LineChart
+          data={points.map((p) => ({
+            date: p.date,
+            portfolio: Number(p.portfolio),
+            benchmark: Number(p.benchmark),
+          }))}
+          accessibilityLayer
+          margin={{ top: 10, right: 18, left: 0, bottom: 0 }}
+        >
+          <CartesianGrid
+            stroke="#273141"
+            strokeDasharray="3 5"
+            vertical={false}
+          />
+          <XAxis
+            dataKey="date"
+            tick={{ fill: "#a3afc2", fontSize: 10 }}
+            minTickGap={55}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            width={92}
+            domain={["auto", "auto"]}
+            tick={{ fill: "#a3afc2", fontSize: 10 }}
+            tickFormatter={(v) => usd(String(v))}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            formatter={(v) => usd(String(v))}
+            contentStyle={{
+              background: "#111824",
+              borderColor: "#455368",
+              color: "#e4e8ef",
+            }}
+            itemStyle={{ color: "#e4e8ef" }}
+          />
+          <Legend wrapperStyle={{ fontSize: 11, paddingTop: 16 }} />
+          <Line
+            type="linear"
+            name="Your portfolio"
+            dataKey="portfolio"
+            stroke="#d7b880"
+            strokeWidth={2}
+            dot={points.length < 20 ? { r: 3 } : false}
+            activeDot={{ r: 5 }}
+            isAnimationActive={false}
+          />
+          <Line
+            type="linear"
+            name="AEGIDX index fund"
+            dataKey="benchmark"
+            stroke="#338ced"
+            strokeWidth={2}
+            strokeDasharray="6 3"
+            dot={points.length < 20 ? { r: 3 } : false}
+            activeDot={{ r: 5 }}
+            isAnimationActive={false}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </figure>
+  );
+}

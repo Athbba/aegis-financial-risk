@@ -105,3 +105,9 @@ Verification: **115 backend tests** and **16 desktop/mobile browser tests** pass
 The formulas and acceptance values in [PHASE8_PLAN.md](docs/PHASE8_PLAN.md) were fixed from an independent prototype before implementation. Delivered: a market move mode in the stress lab, a sensitivity table with margins of error, and replays of three scripted falls. No schema migration; `/stress` results are unchanged.
 
 Verification: **126 backend tests** and **18 desktop/mobile browser tests** passed locally. Not included: sector or rate factors, changing sensitivities, benchmark comparison, fees and slippage.
+
+## Phase 9 benchmark comparison
+
+The formulas and acceptance values in [PHASE9_PLAN.md](docs/PHASE9_PLAN.md) were fixed from an independent prototype before implementation. Delivered: a comparison with the AEGIDX index fund on the performance page, with value lines, returns, worst drops, tracking error and a first-trade shortcut. No schema migration; existing figures are unchanged.
+
+Verification: **133 backend tests** and **20 desktop/mobile browser tests** passed locally. Not included: fees and slippage (next phase), other benchmarks, deposits and withdrawals.

@@ -1,5 +1,6 @@
 package com.aegis.analytics;
 
+import com.aegis.market.FactorPrices;
 import com.aegis.portfolio.*;
 import com.aegis.shared.*;
 import java.math.BigDecimal;
@@ -44,6 +45,10 @@ public class AnalyticsService {
       Series series,
       Allocation allocation) {}
 
+  /** {@code firstTradeDate} is null until the portfolio trades, whatever range is compared. */
+  public record Benchmark(
+      String index, LocalDate firstTradeDate, BenchmarkEngine.Comparison comparison) {}
+
   private final PortfolioService portfolios;
   private final AnalyticsRepository repository;
 
@@ -75,6 +80,18 @@ public class AnalyticsService {
         ValuationEngine.period(timeline.first(), timeline.last()),
         series(portfolio, from, to, timeline),
         allocation(timeline.last()));
+  }
+
+  public Benchmark benchmark(UUID user, UUID id, LocalDate from, LocalDate to) {
+    var portfolio = portfolios.owned(user, id);
+    validate(portfolio, from, to);
+    var index =
+        repository.prices(Set.of(FactorPrices.INDEX), from, to).entrySet().stream()
+            .collect(Collectors.toMap(e -> e.getKey().date(), Map.Entry::getValue));
+    return new Benchmark(
+        FactorPrices.INDEX,
+        repository.firstTrade(id),
+        BenchmarkEngine.compare(load(id, from, to).points(), index));
   }
 
   public Holdings holdings(UUID user, UUID id, LocalDate date) {

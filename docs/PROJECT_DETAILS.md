@@ -49,12 +49,13 @@ The foundation includes:
 - Phase 6: 16 more fictional stocks in eight sectors and an index fund, sharing market and sector risk (17,731 closes). See the [market data model](PHASE6_PLAN.md).
 - Phase 7: Expected Shortfall, risk contribution, correlation matrix and a VaR backtest. See the [formulas and acceptance values](PHASE7_PLAN.md).
 - Phase 8: market-linked stress with per-stock sensitivities and replays of past falls. See the [formulas and acceptance values](PHASE8_PLAN.md).
+- Phase 9: comparison with the AEGIDX index fund on the performance page. See the [formulas and acceptance values](PHASE9_PLAN.md).
 - Historical-close buys/sells with exact decimal quantities, insufficient-cash/oversell rejection, chronological dates and portfolio-scoped idempotency.
 - FIFO holdings/cost basis, realized sell P/L, transaction history, cash ledger and audit events.
 - Responsive dark dashboard, record filtering/pagination, explicit loading/empty/error states and simulation labels.
 - Flyway migrations, authenticated OpenAPI JSON, health checks, JSON logs, PostgreSQL integration tests and desktop/mobile browser journeys.
 
-**Not implemented:** correlation matrices, variance attribution, benchmarks, annualized investment returns/TWR/MWR, external market data, FX or public production deployment. Annualized **volatility** is implemented. See [PROGRESS.md](../PROGRESS.md).
+**Not implemented:** fees, slippage, annualized investment returns/TWR/MWR, external market data, FX or public production deployment. Annualized **volatility** is implemented. See [PROGRESS.md](../PROGRESS.md).
 
 ## Run locally
 

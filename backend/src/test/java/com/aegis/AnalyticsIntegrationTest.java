@@ -253,8 +253,49 @@ class AnalyticsIntegrationTest {
   }
 
   @Test
+  void benchmarkUsesStoredIndexClosesAndTheFirstTradeOutsideTheRange() throws Exception {
+    var idle = fixture();
+    var cash = analytics.benchmark(idle.user(), idle.portfolio(), day(2), day(4));
+    assertThat(cash.firstTradeDate()).isNull();
+    assertThat(cash.comparison().portfolioReturnPercent()).isZero();
+    var f = scenario();
+    var before = jdbc.queryForList("select * from cash_ledger order by id");
+    var r = analytics.benchmark(f.user(), f.portfolio(), day(3), day(4));
+    assertThat(r.index()).isEqualTo("AEGIDX");
+    assertThat(r.firstTradeDate()).isEqualTo(day(2));
+    assertThat(r.comparison().portfolioReturnPercent()).isEqualByComparingTo("-1.7143");
+    BigDecimal start = close(3), end = close(4);
+    assertThat(r.comparison().benchmarkReturnPercent())
+        .isEqualByComparingTo(ValuationEngine.percent(end.subtract(start), start));
+    // PVAA has no close on 9 January.
+    assertThat(
+            analytics
+                .benchmark(f.user(), f.portfolio(), day(8), day(9))
+                .comparison()
+                .status())
+        .isEqualTo("MISSING_VALUATIONS");
+    mvc.perform(
+            get("/api/portfolios/" + f.portfolio() + "/benchmark?from=2024-01-03&to=2024-01-04")
+                .with(user(f.email())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.firstTradeDate").value("2024-01-02"))
+        .andExpect(jsonPath("$.comparison.portfolioReturnPercent").value("-1.7143"))
+        .andExpect(jsonPath("$.comparison.points[0].benchmark").value("1050.00"));
+    assertThat(jdbc.queryForList("select * from cash_ledger order by id")).isEqualTo(before);
+  }
+
+  private BigDecimal close(int date) {
+    return jdbc.queryForObject(
+        "select close_price from historical_price where asset_symbol='AEGIDX' and price_date=?",
+        BigDecimal.class,
+        day(date));
+  }
+
+  @Test
   void datesBeforeStartAfterHorizonOrReversedAreRejected() {
     var f = fixture();
+    rejects(
+        () -> analytics.benchmark(f.user(), f.portfolio(), day(4), day(2)), "INVALID_DATE_RANGE");
     rejects(
         () -> analytics.valuation(f.user(), f.portfolio(), SimulationCalendar.START.minusDays(1)),
         "BEFORE_SIMULATION_START");
@@ -278,6 +319,7 @@ class AnalyticsIntegrationTest {
             "valuation",
             "value-series?from=2024-01-02&to=2024-01-04",
             "performance?from=2024-01-02&to=2024-01-04",
+            "benchmark?from=2024-01-02&to=2024-01-04",
             "holdings",
             "allocation")) {
       String path = "/api/portfolios/" + f.portfolio() + "/" + endpoint;
@@ -294,6 +336,7 @@ class AnalyticsIntegrationTest {
         List.of(
             "valuation?date=not-a-date",
             "performance?from=2024-01-01",
+            "benchmark?from=2024-01-01",
             "value-series?from=2024-01-01&to=invalid"))
       mvc.perform(get("/api/portfolios/" + f.portfolio() + "/" + endpoint).with(user(f.email())))
           .andExpect(status().isBadRequest())
