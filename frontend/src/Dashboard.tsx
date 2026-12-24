@@ -77,6 +77,7 @@ export function Dashboard({
       const p = await api<Portfolio>("/portfolios", "POST", {
         name: data.get("name"),
         initialCash: data.get("cash"),
+        costLevel: data.get("costs"),
       });
       setPortfolioPage(0);
       setSelected(p.id);
@@ -204,13 +205,26 @@ export function Dashboard({
                     required
                   />
                 </label>
+                <label>
+                  Trading costs
+                  <select
+                    aria-label="Trading costs"
+                    name="costs"
+                    defaultValue="NONE"
+                  >
+                    <option value="NONE">None: free trades</option>
+                    <option value="TYPICAL">Typical: $1 + 0.05%</option>
+                    <option value="HIGH">High: $5 + 0.25%</option>
+                  </select>
+                </label>
                 <button className="primary" disabled={busy}>
                   {busy ? "Creating…" : "Create portfolio"}
                 </button>
               </form>
               <p className="help">
                 Initial funding is recorded once in the immutable cash ledger.
-                No bank connection or real money.
+                No bank connection or real money. Trading costs are a fee per
+                order plus a slightly worse price, and can’t be changed later.
               </p>
             </section>
           )}

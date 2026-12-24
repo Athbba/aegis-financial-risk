@@ -98,6 +98,10 @@ class DatabaseSafetyTest {
   }
 
   static Map<String, String> fingerprint(JdbcTemplate jdbc) {
+    return fingerprint(jdbc, "");
+  }
+
+  static Map<String, String> fingerprint(JdbcTemplate jdbc, String without) {
     Map<String, String> result = new TreeMap<>();
     for (String table :
         List.of(
@@ -113,7 +117,9 @@ class DatabaseSafetyTest {
       result.put(
           table,
           jdbc.queryForObject(
-              "select md5(coalesce(string_agg(to_jsonb(t)::text,',' order by "
+              "select md5(coalesce(string_agg((to_jsonb(t)"
+                  + without
+                  + ")::text,',' order by "
                   + (table.equals("asset") ? "symbol" : "id::text")
                   + "),'')) from "
                   + table
@@ -310,7 +316,7 @@ class DatabaseSafetyTest {
   }
 
   @Test
-  void v2ToV3MigrationPreservesRealFinancialFixture() {
+  void laterMigrationsPreserveRealFinancialFixture() {
     admin().execute("create database aegis_restore_v2");
     String url =
         postgres.getJdbcUrl().replace("/" + postgres.getDatabaseName(), "/aegis_restore_v2");
@@ -359,9 +365,21 @@ class DatabaseSafetyTest {
         user,
         order);
     var before = fingerprint(jdbc);
-    Flyway.configure().dataSource(source).load().migrate();
+    Flyway.configure().dataSource(source).target("3").load().migrate();
     assertThat(fingerprint(jdbc)).isEqualTo(before);
     assertThat(jdbc.queryForObject("select count(*) from auth_attempt_window", Long.class))
         .isZero();
+    // V4 adds columns, so every earlier value is compared without them, then the defaults.
+    Flyway.configure().dataSource(source).target("4").load().migrate();
+    assertThat(fingerprint(jdbc, " - '{cost_level,listed_price,fee,slippage}'::text[]"))
+        .isEqualTo(before);
+    assertThat(jdbc.queryForObject("select cost_level from portfolio", String.class))
+        .isEqualTo("NONE");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from executed_order where listed_price is null and fee=0 and"
+                    + " slippage=0",
+                Long.class))
+        .isEqualTo(1);
   }
 }

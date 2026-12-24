@@ -111,3 +111,9 @@ Verification: **126 backend tests** and **18 desktop/mobile browser tests** pass
 The formulas and acceptance values in [PHASE9_PLAN.md](docs/PHASE9_PLAN.md) were fixed from an independent prototype before implementation. Delivered: a comparison with the AEGIDX index fund on the performance page, with value lines, returns, worst drops, tracking error and a first-trade shortcut. No schema migration; existing figures are unchanged.
 
 Verification: **133 backend tests** and **20 desktop/mobile browser tests** passed locally. Not included: fees and slippage (next phase), other benchmarks, deposits and withdrawals.
+
+## Phase 10 fees and slippage
+
+The settlement rules and acceptance values in [PHASE10_PLAN.md](docs/PHASE10_PLAN.md) were fixed from an independent prototype before implementation. Delivered: three cost levels chosen at creation, an exact order preview, costs in history, a cost summary with profit before and after costs, a reconciliation check and an additive V4 migration. Existing portfolios and orders are unchanged.
+
+Verification: **142 backend tests** and **22 desktop/mobile browser tests** passed locally. The upgrade rehearsal now also rolls back with a cost-bearing order. Not included: taxes, dividends, size-dependent slippage, deposits and withdrawals.

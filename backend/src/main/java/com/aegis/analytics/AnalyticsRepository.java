@@ -32,6 +32,17 @@ public class AnalyticsRepository {
     return amounts.getFirst();
   }
 
+  public AnalyticsService.CostTotals costs(UUID portfolio, LocalDate to) {
+    return jdbc.queryForObject(
+        "select count(*),coalesce(sum(fee),0.00),coalesce(sum(slippage),0.00) from executed_order"
+            + " where portfolio_id=? and price_date<=?",
+        (rs, n) ->
+            new AnalyticsService.CostTotals(
+                rs.getLong(1), rs.getBigDecimal(2), rs.getBigDecimal(3)),
+        portfolio,
+        to);
+  }
+
   /** Null before the first execution. */
   public LocalDate firstTrade(UUID portfolio) {
     return jdbc.queryForObject(

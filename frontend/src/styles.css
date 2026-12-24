@@ -2241,3 +2241,40 @@ footer span:last-child {
   left: -10px;
   right: auto;
 }
+
+/* Phase 10: trading costs. */
+.create-form {
+  grid-template-columns: 1fr 1fr 1fr auto;
+}
+.cost-preview {
+  margin: 0;
+  padding: 12px 0;
+  display: grid;
+  gap: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.cost-preview > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cost-preview dt {
+  color: var(--muted);
+}
+.cost-preview dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cost-preview b {
+  color: #e4e8ef;
+  font-weight: 600;
+}
+.cost-note {
+  margin: 10px 0 20px;
+}
+@media (max-width: 1150px) {
+  .create-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}

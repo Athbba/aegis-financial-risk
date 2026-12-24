@@ -55,4 +55,6 @@ The historical read model reconstructs cash/quantity/cost using executed orders 
 
 ## Phase 4 additive operational data
 
+V4 adds `portfolio.cost_level` (default `NONE`) and `executed_order.listed_price` (null when equal to the execution price), `fee` and `slippage` (default 0). `gross_amount` is the settled amount after costs, equal to the ledger entry.
+
 V3 adds `auth_attempt_window(bucket_key varchar(64) primary key, attempts integer > 0, expires_at timestamptz)` with an expiry index. Hashed account/client-purpose keys support atomic fixed-window admission and bounded expired-row deletion. This short-lived security state is intentionally mutable and separate from immutable financial/audit history. No financial columns, prices, timestamps or records are rewritten. The optional runtime role grants only required mutable columns and cannot disable immutable-history triggers; application ownership is still enforced above the database (no RLS claim).

@@ -26,7 +26,10 @@ public class PortfolioService {
       BigDecimal cash,
       java.time.LocalDate lastTradeDate,
       Instant createdAt,
-      java.time.LocalDate simulationStartDate) {
+      java.time.LocalDate simulationStartDate,
+      CostLevel costLevel,
+      BigDecimal orderFee,
+      BigDecimal slippagePercent) {
     public static View of(Portfolio p) {
       return new View(
           p.getId(),
@@ -35,7 +38,10 @@ public class PortfolioService {
           p.getCash(),
           p.getLastTradeDate(),
           p.getCreatedAt(),
-          p.getSimulationStartDate());
+          p.getSimulationStartDate(),
+          p.getCostLevel(),
+          p.getCostLevel().fee(),
+          p.getCostLevel().slippagePercent());
     }
   }
 
@@ -43,11 +49,23 @@ public class PortfolioService {
 
   @Transactional
   public View create(UUID user, String name, BigDecimal funding) {
+    return create(user, name, funding, CostLevel.NONE);
+  }
+
+  @Transactional
+  public View create(UUID user, String name, BigDecimal funding, CostLevel costs) {
     Instant now = Instant.now();
     Portfolio p =
         portfolios.saveAndFlush(
             new Portfolio(
-                UUID.randomUUID(), user, name.strip(), "USD", funding.setScale(2), null, now));
+                UUID.randomUUID(),
+                user,
+                name.strip(),
+                "USD",
+                funding.setScale(2),
+                null,
+                now,
+                costs));
     history.ledger(p.getId(), null, "FUNDING", p.getCash(), p.getCash(), now);
     history.audit(p.getId(), user, "PORTFOLIO_FUNDED", p.getId(), now);
     return View.of(p);

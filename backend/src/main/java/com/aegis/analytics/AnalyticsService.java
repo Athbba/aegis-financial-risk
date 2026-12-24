@@ -37,13 +37,25 @@ public class AnalyticsService {
       List<String> missingSymbols,
       List<ValuationEngine.Position> positions) {}
 
+  public record CostTotals(long trades, BigDecimal fees, BigDecimal slippage) {}
+
+  /** Up to the valuation date. {@code pnlBeforeCosts} is null when total P/L is unavailable. */
+  public record Costs(
+      CostLevel level,
+      long trades,
+      BigDecimal fees,
+      BigDecimal slippage,
+      BigDecimal total,
+      BigDecimal pnlBeforeCosts) {}
+
   public record Performance(
       LocalDate simulationStartDate,
       String currency,
       ValuationEngine.Snapshot summary,
       ValuationEngine.Period period,
       Series series,
-      Allocation allocation) {}
+      Allocation allocation,
+      Costs costs) {}
 
   /** {@code firstTradeDate} is null until the portfolio trades, whatever range is compared. */
   public record Benchmark(
@@ -79,7 +91,20 @@ public class AnalyticsService {
         timeline.last(),
         ValuationEngine.period(timeline.first(), timeline.last()),
         series(portfolio, from, to, timeline),
-        allocation(timeline.last()));
+        allocation(timeline.last()),
+        costs(portfolio, to, timeline.last().totalPnl()));
+  }
+
+  private Costs costs(Portfolio portfolio, LocalDate to, BigDecimal pnl) {
+    var sum = repository.costs(portfolio.getId(), to);
+    BigDecimal total = sum.fees().add(sum.slippage());
+    return new Costs(
+        portfolio.getCostLevel(),
+        sum.trades(),
+        sum.fees(),
+        sum.slippage(),
+        total,
+        pnl == null ? null : pnl.add(total));
   }
 
   public Benchmark benchmark(UUID user, UUID id, LocalDate from, LocalDate to) {

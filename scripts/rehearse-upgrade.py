@@ -13,6 +13,7 @@ def call(path,data=None,headers=None):
 def token():return {'X-XSRF-TOKEN':call('/auth/csrf')['token']}
 account={'email':'rollback-'+str(uuid.uuid4())+'@example.test','password':str(uuid.uuid4())+'-synthetic'}
 call('/auth/register',account,token());portfolio=call('/portfolios',{'name':'Immutable upgrade rehearsal','initialCash':'10000'},token())['id']
+costly=call('/portfolios',{'name':'Immutable cost rehearsal','initialCash':'10000','costLevel':'TYPICAL'},token())['id']
 key=str(uuid.uuid4());order={'symbol':'ALTA','side':'BUY','quantity':'10','priceDate':'2024-01-02'}
 with tempfile.TemporaryDirectory(prefix='aegis-p5-upgrade-') as tmp:
  override=pathlib.Path(tmp)/'artifact.json'
@@ -30,8 +31,22 @@ with tempfile.TemporaryDirectory(prefix='aegis-p5-upgrade-') as tmp:
     call('/auth/csrf');break
    except (OSError,urllib.error.HTTPError):time.sleep(.3)
   jar.clear();call('/auth/login',account,token())
+ # One order with costs on the candidate, then one on the earlier version, which charges nothing.
+ cost_key=str(uuid.uuid4());free_key=str(uuid.uuid4())
+ charged=call(f'/portfolios/{costly}/orders',order,{**token(),'Idempotency-Key':cost_key})
+ assert float(charged['fee'])==1 and float(charged['slippage'])>0
+ def verify_costs(orders,candidate_running):
+  replay=call(f'/portfolios/{costly}/orders',order,{**token(),'Idempotency-Key':cost_key})
+  assert replay['id']==charged['id'] and replay['grossAmount']==charged['grossAmount']
+  listed=call(f'/portfolios/{costly}/orders');assert listed['total']==orders
+  assert call(f'/portfolios/{costly}/reconciliation')['status']=='CONSISTENT'
+  if candidate_running:
+   assert replay['fee']==charged['fee'] and replay['slippage']==charged['slippage']
+   assert all(float(o['fee'])==0 for o in listed['items'] if o['id']!=charged['id'])
  try:
-  serve(a.baseline_image)
+  verify_costs(1,True)
+  serve(a.baseline_image);verify_costs(1,False)
+  call(f'/portfolios/{costly}/orders',order,{**token(),'Idempotency-Key':free_key});verify_costs(2,False)
   # Real committed execution; model the client discarding confirmation and retaining its key.
   committed=call(f'/portfolios/{portfolio}/orders',order,{**token(),'Idempotency-Key':key})
   def verify():
@@ -40,8 +55,8 @@ with tempfile.TemporaryDirectory(prefix='aegis-p5-upgrade-') as tmp:
    assert found['id']==committed['id']==replay['id']
    assert call(f'/portfolios/{portfolio}/orders')['total']==1
    assert call(f'/portfolios/{portfolio}/reconciliation')['status']=='CONSISTENT'
-  serve(candidate);verify();serve(a.baseline_image);verify();serve(candidate);verify()
+  serve(candidate);verify();verify_costs(2,True);serve(a.baseline_image);verify();verify_costs(2,False);serve(candidate);verify();verify_costs(2,True)
  finally:
   serve(candidate)
- report={'status':'PASS','scope':'LOCAL_REHEARSAL','baselineImageId':a.baseline_image,'candidateImageId':candidate,'upgrade':'PASS','rollback':'PASS','returnToCandidate':'PASS','oneCommittedOrderRetained':True,'sameKeyRecoveryAfterReauthentication':True,'databaseDownMigration':False,'schemaVersion':'3 unchanged','note':'Pinned rollback Java source repackaged on the supported Alpine runtime; no live environment touched.'}
+ report={'status':'PASS','scope':'LOCAL_REHEARSAL','baselineImageId':a.baseline_image,'candidateImageId':candidate,'upgrade':'PASS','rollback':'PASS','returnToCandidate':'PASS','oneCommittedOrderRetained':True,'sameKeyRecoveryAfterReauthentication':True,'databaseDownMigration':False,'costOrderRetainedAcrossRollback':True,'schemaVersion':'4, additive over 3','note':'Pinned rollback Java source repackaged on the supported Alpine runtime; no live environment touched.'}
  pathlib.Path(a.output).write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))

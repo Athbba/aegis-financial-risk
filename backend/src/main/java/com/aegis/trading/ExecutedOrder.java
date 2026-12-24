@@ -43,6 +43,16 @@ public class ExecutedOrder {
   @Column(name = "idempotency_key")
   private String idempotencyKey;
 
+  /** Null when the order executed at the listed close. */
+  @Column(name = "listed_price", precision = 19, scale = 4)
+  private BigDecimal listedPrice;
+
+  @Column(name = "fee", precision = 19, scale = 2, nullable = false)
+  private BigDecimal fee;
+
+  @Column(name = "slippage", precision = 19, scale = 2, nullable = false)
+  private BigDecimal slippage;
+
   protected ExecutedOrder() {}
 
   public ExecutedOrder(
@@ -51,8 +61,8 @@ public class ExecutedOrder {
       String assetSymbol,
       String side,
       BigDecimal quantity,
-      BigDecimal executionPrice,
-      BigDecimal grossAmount,
+      BigDecimal listedPrice,
+      FinancialMath.Settlement settlement,
       BigDecimal realizedPnl,
       LocalDate priceDate,
       Instant executedAt,
@@ -63,8 +73,11 @@ public class ExecutedOrder {
     this.assetSymbol = assetSymbol;
     this.side = side;
     this.quantity = quantity;
-    this.executionPrice = executionPrice;
-    this.grossAmount = grossAmount;
+    this.executionPrice = settlement.price();
+    this.listedPrice = settlement.price().compareTo(listedPrice) == 0 ? null : listedPrice;
+    this.grossAmount = settlement.amount();
+    this.fee = settlement.fee();
+    this.slippage = settlement.slippage();
     this.realizedPnl = realizedPnl;
     this.priceDate = priceDate;
     this.executedAt = executedAt;
@@ -96,6 +109,19 @@ public class ExecutedOrder {
     return executionPrice;
   }
 
+  public BigDecimal getListedPrice() {
+    return listedPrice == null ? executionPrice : listedPrice;
+  }
+
+  public BigDecimal getFee() {
+    return fee;
+  }
+
+  public BigDecimal getSlippage() {
+    return slippage;
+  }
+
+  /** Cash that moved: a buy including its costs, a sale after them. */
   public BigDecimal getGrossAmount() {
     return grossAmount;
   }

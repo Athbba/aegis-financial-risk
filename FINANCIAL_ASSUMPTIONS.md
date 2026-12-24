@@ -98,7 +98,7 @@ Two datasets are loaded side by side, and neither is ever rewritten.
 
 Analytics is bounded to 1,461 inclusive calendar days, 10,000 executions through the end date, and 100 distinct traded assets. Limits are rejected, not silently truncated. Bulk queries plus one chronological accounting pass avoid a database query per chart point. No valuation cache or precomputed snapshots are used, avoiding stale results after trades.
 
-Dividends, splits, corporate actions, interest, taxes, fees, spreads, slippage, liquidity, settlement delays, leverage, shorts, limit/open orders, FX and external market providers remain absent. All accepted simulated orders fill immediately at the documented close. Phase 3 volatility, historical VaR, drawdown and stress simulation, Phase 7 Expected Shortfall, risk contribution, correlation and VaR backtest, and Phase 8 market-linked stress are specified below. No institution-grade risk forecasts are claimed. The existing HistoricalPriceProvider remains the seam for later licensed data with documented provenance/caching/failure rules; no paid API is required now.
+Dividends, splits, corporate actions, interest, taxes, liquidity, settlement delays, leverage, shorts, limit/open orders, FX and external market providers remain absent. All accepted simulated orders fill immediately at the documented close. Phase 3 volatility, historical VaR, drawdown and stress simulation, Phase 7 Expected Shortfall, risk contribution, correlation and VaR backtest, and Phase 8 market-linked stress are specified below. No institution-grade risk forecasts are claimed. The existing HistoricalPriceProvider remains the seam for later licensed data with documented provenance/caching/failure rules; no paid API is required now.
 
 
 ## Phase 3 risk and stress assumptions
@@ -138,3 +138,11 @@ Replays apply a fall's actual moves to the selected date's holdings, beside an e
 Formulas, states and acceptance values are in [PHASE9_PLAN.md](docs/PHASE9_PLAN.md). The benchmark is AEGIDX: the portfolio's value at the first weekday close in the range, held in the index at its closes without costs. Returns are simple returns between the first and last weekday closes, which is sufficient because portfolios have no later deposits or withdrawals. The difference is in percentage points. The worst drop is the Phase 3 maximum drawdown of each series.
 
 Tracking error is √252 × the sample standard deviation of daily return differences, with at least 30 pairs. It measures how differently the two moved, not which did better. Cash held before the first trade counts in the portfolio's return, so the page offers a comparison from the first trade. A better result over one period is not evidence of skill, and AEGIDX is equal-weighted and rebalanced daily for free, which no real fund can do.
+
+## Phase 10 trading cost assumptions
+
+Formulas and acceptance values are in [PHASE10_PLAN.md](docs/PHASE10_PLAN.md). A portfolio has one cost level, fixed at creation: None (default), Typical (USD 1 per order and a price 0.05% worse) or High (USD 5 and 0.25%). These are teaching values, not a real broker's prices.
+
+A buy settles at quantity × your price plus the fee; a sale settles at quantity × your price minus the fee. The settled amount moves cash and is the FIFO cost or proceeds, so realized and unrealized profit are after costs. Holdings are valued at listed closes, so costs appear as an immediate small loss. A sale always yields at least USD 0.01, by reducing its fee if needed.
+
+Profit before costs is profit after costs plus the fees and slippage paid, for the same trades. It does not estimate what that money might have earned. Slippage does not depend on order size, and the index in the benchmark comparison still has no costs.

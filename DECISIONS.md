@@ -61,3 +61,11 @@ Estimate sensitivities from persisted closes instead of reading the generator's 
 ## Phase 9: benchmark comparison
 
 Compare over the same dates and from the same starting value as the performance page, rather than from the first deposit, so the two always agree. Show idle cash honestly by default and offer the first trade as a one-click start, instead of silently excluding it. Use a separate endpoint so an index gap or outage cannot hide portfolio values, and leave `/performance` unchanged. Show each return beside its worst drop, because a return alone rewards risk. Leave out Sharpe-style ratios: they need a risk-free rate the simulation does not have.
+
+## Phase 10: fees and slippage
+
+Fix the cost level per portfolio at creation, so every figure in one portfolio follows the same rules and results stay comparable. Keep None as the default so existing portfolios and the documented journey do not change.
+
+Keep `gross_amount` as the settled amount and record fee, slippage and listed price in added columns. The alternative, separate fee entries in the ledger, would break the one-entry-per-order rule and the pinned rollback version's reconciliation. During a rollback, orders are free but books still balance.
+
+Never let costs block a sale, because a position too small to pay its fee could otherwise not be closed. Preview costs in the browser with exact integers instead of a request per keystroke; a browser test compares the preview with the settled amount.

@@ -59,6 +59,7 @@ export type Performance = {
     returnPercent: string | null;
     status: "COMPLETE" | "MISSING_ENDPOINT_PRICE" | "ZERO_START_VALUE";
   };
+  costs: Costs;
 };
 type Drop = { percent: string; peakDate: string; troughDate: string };
 export type Comparison = {
@@ -84,4 +85,13 @@ export type Benchmark = {
   index: string;
   firstTradeDate: string | null;
   comparison: Comparison;
+};
+
+export type Costs = {
+  level: "NONE" | "TYPICAL" | "HIGH";
+  trades: number;
+  fees: string;
+  slippage: string;
+  total: string;
+  pnlBeforeCosts: string | null;
 };
