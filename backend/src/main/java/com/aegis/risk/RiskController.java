@@ -44,6 +44,14 @@ public class RiskController {
     return risk.summary(auth.id(user), id, date, lookbackDays).drawdown();
   }
 
+  @GetMapping("/backtest")
+  RiskService.Backtest backtest(
+      Authentication user,
+      @PathVariable UUID id,
+      @RequestParam(defaultValue = "2025-12-31") LocalDate date) {
+    return risk.backtest(auth.id(user), id, date);
+  }
+
   @PostMapping("/stress")
   List<RiskEngine.StressResult> stress(
       Authentication user, @PathVariable UUID id, @RequestBody RiskService.StressRequest request) {

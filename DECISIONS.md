@@ -49,3 +49,7 @@ Use a local CA to prove TLS rather than bypass certificate checks. Preserve acco
 Add correlated assets as a new dataset version rather than regenerate ALTA, BRIM and COVE. Executions store the price they settled at, so changing published closes would silently alter the valuation of existing portfolios. Checksums in the tests now fail if either dataset changes.
 
 Use a one-market, eight-sector factor model because every term can be explained and tested. Fitting real covariances would need licensed data and imply realism the simulator does not have. The index fund is an ordinary asset, which avoids a schema change and lets users trade it. Six-letter symbols cannot be US-listed tickers.
+
+## Phase 7: explainable tail and portfolio risk
+
+Weight the boundary observation in Expected Shortfall instead of averaging whole observations, so the tail holds exactly 1 − c of the sample and the result can never fall below VaR. Extend the summary for metrics that share its sample, but give the backtest its own endpoint: it needs full history whatever lookback is chosen, and a failure there must not hide the rest of the Risk Lab. Use a 250-day window at 95% because 500 days would keep the 2023 turbulent period in the estimate for two years; 99% needs 500 to have a tail at all. Report Kupiec's verdict in words and state its limits rather than add a clustering test in this phase.

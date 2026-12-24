@@ -21,6 +21,8 @@ public class RiskService {
       RiskEngine.Analysis analysis,
       RiskEngine.Drawdown drawdown) {}
 
+  public record Backtest(LocalDate from, LocalDate date, List<VarBacktest.Coverage> results) {}
+
   public record StressRequest(LocalDate date, List<RiskEngine.Scenario> scenarios) {}
 
   private final PortfolioService portfolios;
@@ -58,6 +60,21 @@ public class RiskService {
         timeline.last(),
         RiskEngine.analyze(timeline.last(), from, prices),
         RiskEngine.drawdown(from, date, timeline.points()));
+  }
+
+  /** Selected-date exposures over every price since simulation start, not the chosen lookback. */
+  public Backtest backtest(UUID user, UUID id, LocalDate date) {
+    LocalDate from = portfolios.owned(user, id).getSimulationStartDate();
+    if (date == null || date.isBefore(from) || date.isAfter(SimulationCalendar.END))
+      throw DomainException.invalid("INVALID_RISK_RANGE", "Choose a dataset date.");
+    var events = repository.events(id, date);
+    var symbols = events.stream().map(ValuationEngine.Event::symbol).collect(Collectors.toSet());
+    var prices = repository.prices(symbols, from, date);
+    var snapshot =
+        ValuationEngine.timeline(repository.funding(id), date, date, events, prices).last();
+    var returns = RiskEngine.analyze(snapshot, from, prices).returns();
+    return new Backtest(
+        from, date, List.of(VarBacktest.run(returns, 95), VarBacktest.run(returns, 99)));
   }
 
   public List<RiskEngine.StressResult> stress(UUID user, UUID id, StressRequest request) {

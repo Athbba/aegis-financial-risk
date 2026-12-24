@@ -47,6 +47,7 @@ The foundation includes:
 - Named USD portfolios, one initial simulated cash deposit and immutable funding records.
 - ALTA, BRIM and COVE: fictional assets with 3,129 fixed-seed weekday closes spanning 2022–2025.
 - Phase 6: 16 more fictional stocks in eight sectors and an index fund, sharing market and sector risk (17,731 closes). See the [market data model](PHASE6_PLAN.md).
+- Phase 7: Expected Shortfall, risk contribution, correlation matrix and a VaR backtest. See the [formulas and acceptance values](PHASE7_PLAN.md).
 - Historical-close buys/sells with exact decimal quantities, insufficient-cash/oversell rejection, chronological dates and portfolio-scoped idempotency.
 - FIFO holdings/cost basis, realized sell P/L, transaction history, cash ledger and audit events.
 - Responsive dark dashboard, record filtering/pagination, explicit loading/empty/error states and simulation labels.

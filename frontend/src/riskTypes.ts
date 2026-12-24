@@ -30,6 +30,40 @@ export type Returns = {
     assetReturns: Record<string, string>;
   }[];
 };
+export type Contributions = {
+  status: string;
+  assets: { symbol: string; weightPercent: string; riskPercent: string }[];
+  diversificationPercent: string | null;
+  observations: number;
+  minimum: number;
+};
+export type Correlation = {
+  status: string;
+  symbols: string[];
+  values: (string | null)[][];
+  observations: number;
+  minimum: number;
+};
+export type Coverage = {
+  status: string;
+  confidence: number;
+  window: number;
+  observations: number;
+  minimum: number;
+  tested: number;
+  breaches: number | null;
+  expected: string | null;
+  statistic: string | null;
+  critical: string;
+  verdict: "CONSISTENT" | "TOO_MANY" | "TOO_FEW" | null;
+  points: {
+    date: string;
+    returnPercent: string;
+    varPercent: string;
+    breach: boolean;
+  }[];
+};
+export type Backtest = { from: string; date: string; results: Coverage[] };
 export type RiskSummary = {
   from: string;
   date: string;
@@ -42,8 +76,12 @@ export type RiskSummary = {
     annualVolatility: Metric;
     var95: VaR;
     var99: VaR;
+    expectedShortfall95: VaR;
+    expectedShortfall99: VaR;
     assets: Exposure[];
     concentration: string | null;
+    contributions: Contributions;
+    correlation: Correlation;
   };
   drawdown: {
     status: string;
