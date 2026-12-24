@@ -51,6 +51,7 @@ The foundation includes:
 - Phase 8: market-linked stress with per-stock sensitivities and replays of past falls. See the [formulas and acceptance values](PHASE8_PLAN.md).
 - Phase 9: comparison with the AEGIDX index fund on the performance page. See the [formulas and acceptance values](PHASE9_PLAN.md).
 - Phase 10: optional fees and slippage per portfolio. See the [settlement rules and acceptance values](PHASE10_PLAN.md).
+- Phase 11: one-click sample portfolio. See the [trades and expected values](PHASE11_PLAN.md).
 - Historical-close buys/sells with exact decimal quantities, insufficient-cash/oversell rejection, chronological dates and portfolio-scoped idempotency.
 - FIFO holdings/cost basis, realized sell P/L, transaction history, cash ledger and audit events.
 - Responsive dark dashboard, record filtering/pagination, explicit loading/empty/error states and simulation labels.

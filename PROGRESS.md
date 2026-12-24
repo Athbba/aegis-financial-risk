@@ -117,3 +117,9 @@ Verification: **133 backend tests** and **20 desktop/mobile browser tests** pass
 The settlement rules and acceptance values in [PHASE10_PLAN.md](docs/PHASE10_PLAN.md) were fixed from an independent prototype before implementation. Delivered: three cost levels chosen at creation, an exact order preview, costs in history, a cost summary with profit before and after costs, a reconciliation check and an additive V4 migration. Existing portfolios and orders are unchanged.
 
 Verification: **142 backend tests** and **22 desktop/mobile browser tests** passed locally. The upgrade rehearsal now also rolls back with a cost-bearing order. Not included: taxes, dividends, size-dependent slippage, deposits and withdrawals.
+
+## Phase 11 sample portfolio
+
+The trades and expected values in [PHASE11_PLAN.md](docs/PHASE11_PLAN.md) were fixed from an independent prototype before implementation. Delivered: a one-click sample portfolio on the empty page, a README with current counts, and screenshots taken from the sample. No schema change.
+
+Verification: **145 backend tests** and **24 desktop/mobile browser tests** passed locally. Not included: deleting or resetting portfolios, a guided tour, public hosting.

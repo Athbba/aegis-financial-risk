@@ -25,6 +25,7 @@ Email is normalized with strip + lowercase, unique, maximum 254 characters. Pass
 | --- | --- |
 | GET `/portfolios?page=0&size=20` | Owner's paginated portfolios, newest first |
 | POST `/portfolios` | `{ "name": "Core conviction", "initialCash": "100000.00", "costLevel": "TYPICAL" }`; 201, atomic initial funding. `costLevel` is optional: `NONE` (default), `TYPICAL` or `HIGH`, fixed afterwards. Portfolios return `costLevel`, `orderFee` and `slippagePercent` |
+| POST `/portfolios/sample` | No body; 201. Creates "Sample portfolio" with Typical costs and nine ordinary trades in one transaction. Each call creates another one |
 | GET `/portfolios/{id}` | `{ "portfolio": {...}, "holdings": [{ "symbol": "ALTA", "quantity": "6.000000", "costBasis": "..." }] }` |
 | GET `/assets?date=2024-01-02` | All 20 fictional assets from both datasets (`datasetVersion`, `sector`) and exact-date closes; missing `closePrice` is null. Default date 2025-12-31 |
 | POST `/portfolios/{id}/orders` | Simulate immediate BUY/SELL, 200; requires `Idempotency-Key` header |

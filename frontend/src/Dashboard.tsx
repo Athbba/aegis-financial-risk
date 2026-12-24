@@ -68,17 +68,20 @@ export function Dashboard({
         if (n === request.current) setError(message(e));
       });
   }, [selected, revision]);
-  async function create(e: React.FormEvent<HTMLFormElement>) {
+  function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    return open("/portfolios", {
+      name: data.get("name"),
+      initialCash: data.get("cash"),
+      costLevel: data.get("costs"),
+    });
+  }
+  async function open(path: string, body?: unknown) {
     setBusy(true);
     setError("");
-    const data = new FormData(e.currentTarget);
     try {
-      const p = await api<Portfolio>("/portfolios", "POST", {
-        name: data.get("name"),
-        initialCash: data.get("cash"),
-        costLevel: data.get("costs"),
-      });
+      const p = await api<Portfolio>(path, "POST", body);
       setPortfolioPage(0);
       setSelected(p.id);
       setCreating(false);
@@ -240,9 +243,22 @@ export function Dashboard({
                 Create a portfolio, choose your simulated capital, and explore
                 19 fictional stocks and an index fund.
               </p>
-              <button className="primary" onClick={() => setCreating(true)}>
-                Create your first portfolio
-              </button>
+              <div className="empty-actions">
+                <button className="primary" onClick={() => setCreating(true)}>
+                  Create your first portfolio
+                </button>
+                <button
+                  className="subtle"
+                  disabled={busy}
+                  onClick={() => void open("/portfolios/sample")}
+                >
+                  Try a sample portfolio
+                </button>
+              </div>
+              <p className="help">
+                The sample makes nine trades from 2024 to 2025, so every chart
+                and risk measure has something to show.
+              </p>
             </section>
           ) : (
             <>
@@ -291,7 +307,6 @@ export function Dashboard({
             <span>
               Educational investment simulation · No brokerage connectivity
             </span>
-            <span>PHASE 04</span>
           </footer>
         </main>
       </div>
