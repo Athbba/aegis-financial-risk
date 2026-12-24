@@ -2278,3 +2278,19 @@ footer span:last-child {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Phase 11: sample portfolio. */
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.empty-actions .subtle {
+  border: 1px solid var(--border);
+  padding: 12px 18px;
+}
+.empty-state .help {
+  margin: 20px auto 0;
+  font-size: 12px;
+}

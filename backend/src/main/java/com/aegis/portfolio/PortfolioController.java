@@ -26,6 +26,7 @@ public class PortfolioController {
   private final CurrentUser auth;
   private final PortfolioService portfolios;
   private final TradingService trading;
+  private final SamplePortfolio sample;
   private final OrderRepository orders;
   private final HistoryRepository history;
 
@@ -33,11 +34,13 @@ public class PortfolioController {
       CurrentUser auth,
       PortfolioService portfolios,
       TradingService trading,
+      SamplePortfolio sample,
       OrderRepository orders,
       HistoryRepository history) {
     this.auth = auth;
     this.portfolios = portfolios;
     this.trading = trading;
+    this.sample = sample;
     this.orders = orders;
     this.history = history;
   }
@@ -50,6 +53,12 @@ public class PortfolioController {
         request.name(),
         request.initialCash(),
         request.costLevel() == null ? CostLevel.NONE : request.costLevel());
+  }
+
+  @PostMapping("/sample")
+  @ResponseStatus(HttpStatus.CREATED)
+  PortfolioService.View sample(Authentication user) {
+    return sample.create(auth.id(user));
   }
 
   @GetMapping

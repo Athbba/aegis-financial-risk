@@ -69,3 +69,7 @@ Fix the cost level per portfolio at creation, so every figure in one portfolio f
 Keep `gross_amount` as the settled amount and record fee, slippage and listed price in added columns. The alternative, separate fee entries in the ledger, would break the one-entry-per-order rule and the pinned rollback version's reconciliation. During a rollback, orders are free but books still balance.
 
 Never let costs block a sale, because a position too small to pay its fee could otherwise not be closed. Preview costs in the browser with exact integers instead of a request per keystroke; a browser test compares the preview with the settled amount.
+
+## Phase 11: sample portfolio
+
+Create the sample on the server in one transaction, not as a series of browser requests, so a lost connection cannot leave half a sample. Use the ordinary trading service, so the sample obeys and demonstrates the same rules. Keep a sample that trails the index: one chosen to win would teach the wrong lesson.

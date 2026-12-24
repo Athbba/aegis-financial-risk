@@ -10,10 +10,11 @@
 
 > **Simulation only.** All 19 stocks, the index fund and their prices are fictional, generated from fixed seeds for 2022–2025. There is no brokerage connection, no real money and no investment advice.
 
-![Portfolio desk: total value, profit and loss, value-over-time chart, allocation and holdings](docs/images/phase2-desktop.png)
+![Performance page for the sample portfolio: total value, profit and loss, trading costs, value-over-time chart and allocation](docs/images/performance.png)
 
 ## What you can do
 
+- **Start in one click.** Load a sample portfolio with nine trades, so every chart and risk measure has something to show.
 - **Trade.** Start with simulated cash and buy or sell at the historical closing price for any weekday from 2022 to 2025.
 - **Compare sectors.** Sixteen stocks in eight sectors share market and sector risk, so they fall together in a crash. An index fund tracks all 16, and three older stocks (ALTA, BRIM, COVE) move independently for contrast.
 - **Track performance.** See your portfolio's value on any date, profit and loss (realized and unrealized), a value-over-time chart and your cash/asset split.
@@ -24,7 +25,9 @@
 - **Feel the cost of trading.** Choose a fee and slippage level for a portfolio and see profit before and after costs.
 - **Stress-test.** Ask "what if prices fell 25%?" or shock a single asset, and compare scenarios side by side without touching your real records.
 
-![Risk Lab: volatility, Value at Risk, distribution of daily returns and stress scenarios](docs/images/phase3-desktop.png)
+![Risk Lab for the sample portfolio: each holding’s share of money and of risk, and how the holdings move together](docs/images/risk-lab.png)
+
+![Comparison with the index fund: both value lines, returns and worst drops](docs/images/benchmark.png)
 
 ## Engineering highlights
 
@@ -54,8 +57,8 @@ An automated browser test proves it: it drops the server's response *after* the 
 
 ### Tested
 
-- **100 backend tests** (JUnit, including integration tests against a real PostgreSQL database with Testcontainers, no in-memory fakes).
-- **14 Playwright browser tests** on desktop and mobile against the full running stack.
+- **145 backend tests** (JUnit, including integration tests against a real PostgreSQL database with Testcontainers, no in-memory fakes).
+- **24 Playwright browser tests** on desktop and mobile against the full running stack.
 - GitHub Actions runs the backend tests, frontend build, formatting check and browser tests on every push.
 
 Recorded results and how they were run: [TESTING.md](TESTING.md).
@@ -96,6 +99,10 @@ Open **http://localhost:5173** and create an account. The first start loads the 
 
 ### Try this
 
+The quickest look: create an account and click **Try a sample portfolio**. It should be worth **$123,486.40** on 2025-12-31. Then open **Risk Lab**.
+
+To check the money math by hand:
+
 1. Create a portfolio called "Historical lens" with **$1,000** of simulated cash.
 2. Buy **10 ALTA** on **2024-01-02**, then sell **4 ALTA** on **2024-01-03**.
 3. Set the performance range to **2024-01-01 → 2024-01-08** and click **Apply dates**.
@@ -118,6 +125,7 @@ Stop with `docker compose down` (your data is kept).
 | [Market-linked stress](docs/PHASE8_PLAN.md) | Market sensitivity and replay formulas, with acceptance values |
 | [Benchmark comparison](docs/PHASE9_PLAN.md) | Index comparison and tracking error formulas, with acceptance values |
 | [Fees and slippage](docs/PHASE10_PLAN.md) | Settlement rules, rounding, rollback and acceptance values for trading costs |
+| [Sample portfolio](docs/PHASE11_PLAN.md) | The nine trades, why each is there, and the expected values |
 | [API](API.md) | Endpoints, session/CSRF flow and retry rules |
 | [Data model](DATA_MODEL.md) | Tables, constraints and indexes |
 | [Decisions](DECISIONS.md) | Important design choices and the alternatives considered |
