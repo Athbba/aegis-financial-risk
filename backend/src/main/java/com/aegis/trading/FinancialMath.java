@@ -1,11 +1,14 @@
 package com.aegis.trading;
 
+import com.aegis.portfolio.CostLevel;
 import com.aegis.shared.DomainException;
 import java.math.*;
 import java.util.*;
 
 /** Pure decimal accounting. Settlement/cost are USD cents using HALF_EVEN. */
 public final class FinancialMath {
+  private static final BigDecimal CENT = new BigDecimal("0.01");
+
   private FinancialMath() {}
 
   public record Lot(UUID id, BigDecimal quantity, BigDecimal cost) {}
@@ -14,6 +17,35 @@ public final class FinancialMath {
 
   public record Sale(
       List<Consumption> consumptions, BigDecimal totalCost, BigDecimal realizedPnl) {}
+
+  /** {@code price} after slippage, and the cash {@code amount} that moves after all costs. */
+  public record Settlement(
+      BigDecimal price, BigDecimal fee, BigDecimal slippage, BigDecimal amount) {}
+
+  public static Settlement settle(
+      TradingService.Side side, BigDecimal quantity, BigDecimal listed, CostLevel costs) {
+    boolean buy = side == TradingService.Side.BUY;
+    BigDecimal value = gross(quantity, listed);
+    if (costs == CostLevel.NONE)
+      return new Settlement(listed, costs.fee(), new BigDecimal("0.00"), value);
+    BigDecimal rate = costs.slippagePercent().movePointLeft(2);
+    BigDecimal price =
+        listed
+            .multiply(BigDecimal.ONE.add(buy ? rate : rate.negate()))
+            .setScale(4, RoundingMode.HALF_EVEN);
+    BigDecimal traded = quantity.multiply(price).setScale(2, RoundingMode.HALF_EVEN);
+    BigDecimal fee = costs.fee();
+    if (!buy) {
+      // Costs never block closing a small position: at least one cent is received.
+      traded = traded.max(CENT);
+      fee = fee.min(traded.subtract(CENT));
+    }
+    return new Settlement(
+        price,
+        fee,
+        traded.subtract(value).abs(),
+        buy ? traded.add(fee) : traded.subtract(fee));
+  }
 
   public static BigDecimal gross(BigDecimal quantity, BigDecimal price) {
     if (quantity.signum() <= 0 || price.signum() <= 0)

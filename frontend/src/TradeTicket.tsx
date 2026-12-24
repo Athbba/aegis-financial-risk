@@ -5,6 +5,7 @@ import { Notice } from "./ui";
 import { loadIntent, saveIntent, clearIntent } from "./pendingOrder";
 import type { OrderIntent } from "./pendingOrder";
 import { groupAssets } from "./assets";
+import { previewOrder } from "./tradeCosts";
 import { usd, qty, priceUsd, message } from "./format";
 
 export function TradeTicket({
@@ -31,7 +32,7 @@ export function TradeTicket({
     clearIntent(portfolio.id);
     setPending(null);
     setSuccess(
-      `${recovered ? "Recovered confirmation: " : ""}${execution.side === "BUY" ? "Bought" : "Sold"} ${qty(execution.quantity)} ${execution.symbol} for ${usd(execution.grossAmount)}. Synthetic close: ${execution.priceDate}, 21:00 UTC. ${execution.side === "SELL" ? `Realized P/L: ${usd(execution.realizedPnl)}.` : ""}`,
+      `${recovered ? "Recovered confirmation: " : ""}${execution.side === "BUY" ? "Bought" : "Sold"} ${qty(execution.quantity)} ${execution.symbol} ${execution.side === "BUY" ? "for" : "and received"} ${usd(execution.grossAmount)}${Number(execution.fee) + Number(execution.slippage) > 0 ? ` after ${usd(String(Number(execution.fee) + Number(execution.slippage)))} in costs` : ""}. Synthetic close: ${execution.priceDate}, 21:00 UTC. ${execution.side === "SELL" ? `Realized P/L: ${usd(execution.realizedPnl)}.` : ""}`,
     );
     changed();
   }
@@ -97,6 +98,11 @@ export function TradeTicket({
     };
   }, [date]);
   const quote = quotes.find((q) => q.symbol === symbol);
+  const costly = portfolio.costLevel !== "NONE";
+  const preview =
+    costly && quote?.closePrice
+      ? previewOrder(side, quantity, quote.closePrice, portfolio)
+      : null;
   async function send(intent: OrderIntent) {
     setBusy(true);
     setError("");
@@ -220,7 +226,9 @@ export function TradeTicket({
             </label>
           </div>
           <div className="quote-box">
-            <span>Synthetic closing price</span>
+            <span>
+              {costly ? "Listed closing price" : "Synthetic closing price"}
+            </span>
             <strong>
               {quoteLoading
                 ? "Loading…"
@@ -229,10 +237,36 @@ export function TradeTicket({
                   : "Unavailable"}
             </strong>
           </div>
+          {costly && (
+            <dl className="cost-preview" aria-label="Order cost preview">
+              <div>
+                <dt>
+                  Your price ({portfolio.slippagePercent}%{" "}
+                  {side === "BUY" ? "higher" : "lower"})
+                </dt>
+                <dd>{preview ? priceUsd(preview.price) : "—"}</dd>
+              </div>
+              <div>
+                <dt>Fee</dt>
+                <dd>{preview ? usd(preview.fee) : "—"}</dd>
+              </div>
+              <div>
+                <dt>
+                  <b>{side === "BUY" ? "You pay" : "You receive"}</b>
+                </dt>
+                <dd data-testid="order-total">
+                  <b>{preview ? usd(preview.amount) : "—"}</b>
+                </dd>
+              </div>
+            </dl>
+          )}
           <p className="help">
-            Execution uses the exact stored price (4 decimals), settled to USD
-            cents. Weekdays in 2022–2025 only; dates must progress forward. No
-            fees or slippage.
+            {costly
+              ? "Orders execute near the stored closing price, moved against you, plus a fee."
+              : "Execution uses the exact stored price (4 decimals)."}{" "}
+            Settled to USD cents. Weekdays in 2022–2025 only; dates must
+            progress forward.{" "}
+            {!costly && "This portfolio has no trading costs."}
           </p>
           <button
             className="primary full"

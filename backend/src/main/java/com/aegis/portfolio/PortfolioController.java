@@ -20,7 +20,8 @@ public class PortfolioController {
   public record Create(
       @NotBlank @Size(max = 80) String name,
       @NotNull @DecimalMin("0.01") @DecimalMax("1000000000") @Digits(integer = 10, fraction = 2)
-          BigDecimal initialCash) {}
+          BigDecimal initialCash,
+      CostLevel costLevel) {}
 
   private final CurrentUser auth;
   private final PortfolioService portfolios;
@@ -44,7 +45,11 @@ public class PortfolioController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   PortfolioService.View create(Authentication user, @Valid @RequestBody Create request) {
-    return portfolios.create(auth.id(user), request.name(), request.initialCash());
+    return portfolios.create(
+        auth.id(user),
+        request.name(),
+        request.initialCash(),
+        request.costLevel() == null ? CostLevel.NONE : request.costLevel());
   }
 
   @GetMapping

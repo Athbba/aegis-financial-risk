@@ -2,7 +2,12 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type React from "react";
 import { api } from "./api";
 import type { Portfolio } from "./api";
-import type { Performance, Valuation, ValueSeries } from "./analyticsTypes";
+import type {
+  Costs,
+  Performance,
+  Valuation,
+  ValueSeries,
+} from "./analyticsTypes";
 import { BenchmarkPanel } from "./BenchmarkPanel";
 import { Notice } from "./ui";
 import { usd, qty, priceUsd, message } from "./format";
@@ -177,6 +182,9 @@ export function AnalyticsPanel({
             </Notice>
           )}
           <Summary summary={data.summary} />
+          {data.costs.level !== "NONE" && (
+            <CostSummary costs={data.costs} pnl={data.summary.totalPnl} />
+          )}
           <details className="methodology">
             <summary>How funding, returns and missing prices work</summary>
             <p>
@@ -328,6 +336,40 @@ function Summary({ summary: s }: { summary: Valuation }) {
         </div>
       </dl>
     </>
+  );
+}
+function CostSummary({ costs, pnl }: { costs: Costs; pnl: string | null }) {
+  return (
+    <section aria-label="Trading cost summary">
+      <dl className="pnl-breakdown cost-breakdown">
+        <div>
+          <dt>
+            Trading costs{" "}
+            <small>
+              ({costs.trades} {costs.trades === 1 ? "trade" : "trades"})
+            </small>
+          </dt>
+          <dd data-testid="total-costs">{usd(costs.total)}</dd>
+        </div>
+        <div>
+          <dt>Profit / loss before costs</dt>
+          <dd className={tone(costs.pnlBeforeCosts)} data-testid="pnl-before">
+            {money(costs.pnlBeforeCosts)}
+          </dd>
+        </div>
+        <div>
+          <dt>Profit / loss after costs</dt>
+          <dd className={tone(pnl)} data-testid="pnl-after">
+            {money(pnl)}
+          </dd>
+        </div>
+      </dl>
+      <p className="help cost-note">
+        Costs are {usd(costs.fees)} in fees and {usd(costs.slippage)} from worse
+        prices. Every figure on this page is after costs unless it says
+        otherwise.
+      </p>
+    </section>
   );
 }
 function MarkedHoldings({ summary }: { summary: Valuation }) {

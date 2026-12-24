@@ -1,4 +1,5 @@
 export type User = { id: string; email: string };
+export type CostLevel = "NONE" | "TYPICAL" | "HIGH";
 export type Portfolio = {
   id: string;
   name: string;
@@ -7,6 +8,9 @@ export type Portfolio = {
   lastTradeDate: string | null;
   createdAt: string;
   simulationStartDate: string;
+  costLevel: CostLevel;
+  orderFee: string;
+  slippagePercent: string;
 };
 export type Holding = { symbol: string; quantity: string; costBasis: string };
 export type Detail = { portfolio: Portfolio; holdings: Holding[] };
@@ -24,7 +28,10 @@ export type Execution = {
   symbol: string;
   side: "BUY" | "SELL";
   quantity: string;
+  listedPrice: string;
   executionPrice: string;
+  fee: string;
+  slippage: string;
   grossAmount: string;
   realizedPnl: string;
   priceDate: string;

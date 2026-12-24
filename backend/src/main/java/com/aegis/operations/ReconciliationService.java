@@ -77,6 +77,16 @@ public class ReconciliationService {
             Long.class,
             id);
     checks.add(new Check("Every execution has matching ledger and audit references", missing == 0));
+    Long unexplained =
+        jdbc.queryForObject(
+            """
+            select count(*) from executed_order where portfolio_id=?
+              and abs(quantity*coalesce(listed_price,execution_price)
+                -case when side='BUY' then gross_amount-fee-slippage else gross_amount+fee+slippage end)>0.005
+            """,
+            Long.class,
+            id);
+    checks.add(new Check("Fees and slippage explain every settled amount", unexplained == 0));
     return new Report(
         checks.stream().allMatch(Check::passed) ? "CONSISTENT" : "INCONSISTENT",
         clock.instant(),

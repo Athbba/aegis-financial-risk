@@ -24,7 +24,7 @@ Email is normalized with strip + lowercase, unique, maximum 254 characters. Pass
 | Method/path | Behavior |
 | --- | --- |
 | GET `/portfolios?page=0&size=20` | Owner's paginated portfolios, newest first |
-| POST `/portfolios` | `{ "name": "Core conviction", "initialCash": "100000.00" }`; 201, atomic initial funding |
+| POST `/portfolios` | `{ "name": "Core conviction", "initialCash": "100000.00", "costLevel": "TYPICAL" }`; 201, atomic initial funding. `costLevel` is optional: `NONE` (default), `TYPICAL` or `HIGH`, fixed afterwards. Portfolios return `costLevel`, `orderFee` and `slippagePercent` |
 | GET `/portfolios/{id}` | `{ "portfolio": {...}, "holdings": [{ "symbol": "ALTA", "quantity": "6.000000", "costBasis": "..." }] }` |
 | GET `/assets?date=2024-01-02` | All 20 fictional assets from both datasets (`datasetVersion`, `sector`) and exact-date closes; missing `closePrice` is null. Default date 2025-12-31 |
 | POST `/portfolios/{id}/orders` | Simulate immediate BUY/SELL, 200; requires `Idempotency-Key` header |
@@ -51,7 +51,7 @@ Use a unique key (e.g. UUID) for each intended order, 8–80 ASCII letters/digit
 
 The browser saves unresolved intent/key in tab sessionStorage before sending it, scoped to the portfolio. It survives reload and portfolio switching in that tab; inputs remain locked until confirmed or definitively rejected. Refresh/login recovery checks the exact key endpoint below. Missing lookup does not prove an in-flight request cannot commit: retry the **same** payload/key. Transport/5xx/auth/throttle/conflict errors retain the journal; definitive 400/422 errors clear it. Closing/clearing tab storage requires manual transaction-history review.
 
-Executions include `id`, `portfolioId`, `symbol`, `side`, `quantity`, `executionPrice`, `grossAmount`, `realizedPnl`, `priceDate`, `executedAt`, `recordedAt`, `idempotencyKey`. A buy's realized P/L is zero; sells use FIFO settled cost. Exact execution price has four decimals; totals/cost/P&L have two. `executedAt` is the fixed fictional 21:00 UTC historical close; `recordedAt` is actual processing time. See [financial assumptions](FINANCIAL_ASSUMPTIONS.md).
+Executions include `id`, `portfolioId`, `symbol`, `side`, `quantity`, `listedPrice`, `executionPrice`, `fee`, `slippage`, `grossAmount`, `realizedPnl`, `priceDate`, `executedAt`, `recordedAt`, `idempotencyKey`. `listedPrice` is the stored close, `executionPrice` the price after slippage, and `grossAmount` the settled cash including costs; without costs the prices are equal and `fee` and `slippage` are zero. A buy's realized P/L is zero; sells use FIFO settled cost. Exact execution price has four decimals; totals/cost/P&L have two. `executedAt` is the fixed fictional 21:00 UTC historical close; `recordedAt` is actual processing time. See [financial assumptions](FINANCIAL_ASSUMPTIONS.md).
 
 ## Errors
 
@@ -77,7 +77,7 @@ All endpoints below require the current session and the same owner-scoped portfo
 | --- | --- | --- |
 | `/valuation` | optional `date` (default 2025-12-31) | Dated `Snapshot` |
 | `/value-series` | required inclusive `from`, `to` | Daily calendar series with funding baseline, complete/missing day counts |
-| `/performance` | required inclusive `from`, `to` | One consistent response containing ending snapshot, endpoint-period comparison, daily series and allocation |
+| `/performance` | required inclusive `from`, `to` | One consistent response containing ending snapshot, endpoint-period comparison, daily series, allocation and `costs` (level, trades, fees, slippage, total and P/L before costs, up to `to`) |
 | `/benchmark` | required inclusive `from`, `to` | Phase 9. `index`, `firstTradeDate` (null before any trade) and `comparison`: status, first/last closes compared, both returns, difference in points, both worst drops, tracking error (null below 30 daily returns) and daily points. Unavailable results are null with the reason in `status` |
 | `/holdings` | optional `date` | Dated marked positions, including closed positions' realized P/L |
 | `/allocation` | optional `date` | Cash/open-asset market values and percentage weights |

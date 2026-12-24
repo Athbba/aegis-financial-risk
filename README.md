@@ -21,6 +21,7 @@
 - **Find where risk comes from.** See how bad the worst days are on average, which holdings cause the risk, how they move together, and whether past Value at Risk estimates held up.
 - **Test a market fall.** Pick a market move and each stock reacts by its own sensitivity, checked against how past falls really played out.
 - **Compare with the market.** See whether you beat the index fund over the same dates, and how big a drop you took to do it.
+- **Feel the cost of trading.** Choose a fee and slippage level for a portfolio and see profit before and after costs.
 - **Stress-test.** Ask "what if prices fell 25%?" or shock a single asset, and compare scenarios side by side without touching your real records.
 
 ![Risk Lab: volatility, Value at Risk, distribution of daily returns and stress scenarios](docs/images/phase3-desktop.png)
@@ -116,6 +117,7 @@ Stop with `docker compose down` (your data is kept).
 | [Risk analytics](docs/PHASE7_PLAN.md) | Expected Shortfall, risk contribution, correlation and VaR backtest formulas, with acceptance values |
 | [Market-linked stress](docs/PHASE8_PLAN.md) | Market sensitivity and replay formulas, with acceptance values |
 | [Benchmark comparison](docs/PHASE9_PLAN.md) | Index comparison and tracking error formulas, with acceptance values |
+| [Fees and slippage](docs/PHASE10_PLAN.md) | Settlement rules, rounding, rollback and acceptance values for trading costs |
 | [API](API.md) | Endpoints, session/CSRF flow and retry rules |
 | [Data model](DATA_MODEL.md) | Tables, constraints and indexes |
 | [Decisions](DECISIONS.md) | Important design choices and the alternatives considered |
@@ -125,7 +127,7 @@ Stop with `docker compose down` (your data is kept).
 
 ## Limitations
 
-AEGIS is an educational project, not a production financial system. It has no real market data, currencies other than USD, fees or slippage. Its risk measures are simplified, standard textbook methods. The deployment setup has been rehearsed locally only, not launched publicly. See [PROGRESS.md](PROGRESS.md) for what is not implemented.
+AEGIS is an educational project, not a production financial system. It has no real market data, currencies other than USD, taxes or dividends. Its risk measures are simplified, standard textbook methods. The deployment setup has been rehearsed locally only, not launched publicly. See [PROGRESS.md](PROGRESS.md) for what is not implemented.
 
 ## License
 

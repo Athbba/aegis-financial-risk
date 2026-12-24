@@ -161,8 +161,21 @@ export function History({
                     <td className="numeric">{qty(row.quantity)}</td>
                     <td className="numeric">
                       {Number(row.executionPrice).toFixed(4)}
+                      {row.listedPrice !== row.executionPrice && (
+                        <small className="row-sub">
+                          Listed {Number(row.listedPrice).toFixed(4)}
+                        </small>
+                      )}
                     </td>
-                    <td className="numeric">{usd(row.grossAmount)}</td>
+                    <td className="numeric">
+                      {usd(row.grossAmount)}
+                      {Number(row.fee) > 0 && (
+                        <small className="row-sub">
+                          {row.side === "BUY" ? "Includes" : "After"}{" "}
+                          {usd(row.fee)} fee
+                        </small>
+                      )}
+                    </td>
                     <td className="numeric">
                       {row.side === "SELL" ? usd(row.realizedPnl) : "—"}
                     </td>

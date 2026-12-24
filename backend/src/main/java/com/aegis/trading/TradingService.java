@@ -30,7 +30,10 @@ public class TradingService {
       String symbol,
       String side,
       BigDecimal quantity,
+      BigDecimal listedPrice,
       BigDecimal executionPrice,
+      BigDecimal fee,
+      BigDecimal slippage,
       BigDecimal grossAmount,
       BigDecimal realizedPnl,
       LocalDate priceDate,
@@ -44,7 +47,10 @@ public class TradingService {
           o.getAssetSymbol(),
           o.getSide(),
           o.getQuantity(),
+          o.getListedPrice(),
           o.getExecutionPrice(),
+          o.getFee(),
+          o.getSlippage(),
           o.getGrossAmount(),
           o.getRealizedPnl(),
           o.getPriceDate(),
@@ -116,7 +122,10 @@ public class TradingService {
       throw DomainException.invalid(
           "DATE_OUT_OF_ORDER", "Execution date cannot precede this portfolio's last trade date.");
     BigDecimal price = prices.exactClose(request.symbol(), request.priceDate());
-    BigDecimal gross = FinancialMath.gross(request.quantity(), price);
+    var settlement =
+        FinancialMath.settle(
+            request.side(), request.quantity(), price, portfolio.getCostLevel());
+    BigDecimal gross = settlement.amount();
     BigDecimal cash = portfolio.getCash();
     BigDecimal pnl = new BigDecimal("0.00");
     FinancialMath.Sale sale = null;
@@ -155,7 +164,7 @@ public class TradingService {
                 request.side().name(),
                 request.quantity(),
                 price,
-                gross,
+                settlement,
                 pnl,
                 request.priceDate(),
                 executionTime,

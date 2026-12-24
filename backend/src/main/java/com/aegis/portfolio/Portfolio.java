@@ -33,6 +33,14 @@ public class Portfolio {
   @Column(name = "simulation_start_date", nullable = false, updatable = false)
   private LocalDate simulationStartDate = SimulationCalendar.START;
 
+  @Enumerated(EnumType.STRING)
+  @Column(name = "cost_level", nullable = false, updatable = false)
+  private CostLevel costLevel = CostLevel.NONE;
+
+  public CostLevel getCostLevel() {
+    return costLevel;
+  }
+
   public LocalDate getSimulationStartDate() {
     return simulationStartDate;
   }
@@ -46,7 +54,8 @@ public class Portfolio {
       String currency,
       BigDecimal cash,
       LocalDate lastTradeDate,
-      Instant createdAt) {
+      Instant createdAt,
+      CostLevel costLevel) {
     this.id = id;
     this.ownerId = ownerId;
     this.name = name;
@@ -54,6 +63,7 @@ public class Portfolio {
     this.cash = cash;
     this.lastTradeDate = lastTradeDate;
     this.createdAt = createdAt;
+    this.costLevel = costLevel;
   }
 
   public UUID getId() {

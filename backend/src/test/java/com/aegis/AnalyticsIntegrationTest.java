@@ -425,8 +425,10 @@ class AnalyticsIntegrationTest {
         UUID.randomUUID(),
         portfolio,
         order);
-    String before =
-        legacy.queryForObject("select row_to_json(o)::text from executed_order o", String.class);
+    // V4 adds cost columns, so the original order is compared without them.
+    String original =
+        "select (to_jsonb(o)-'{listed_price,fee,slippage}'::text[])::text from executed_order o";
+    String before = legacy.queryForObject(original, String.class);
     String ledger =
         legacy.queryForObject(
             "select json_agg(l order by recorded_at)::text from cash_ledger l", String.class);
@@ -439,10 +441,12 @@ class AnalyticsIntegrationTest {
     assertThat(
             legacy.queryForObject("select simulation_start_date from portfolio", LocalDate.class))
         .isEqualTo(SimulationCalendar.START);
+    assertThat(legacy.queryForObject(original, String.class)).isEqualTo(before);
     assertThat(
             legacy.queryForObject(
-                "select row_to_json(o)::text from executed_order o", String.class))
-        .isEqualTo(before);
+                "select fee+slippage from executed_order where listed_price is null",
+                BigDecimal.class))
+        .isZero();
     assertThat(
             legacy.queryForObject(
                 "select json_agg(l order by recorded_at)::text from cash_ledger l", String.class))

@@ -173,6 +173,7 @@ export function AllocationChart({ allocation }: { allocation: Allocation }) {
         <ResponsiveContainer width="100%" height={210} minWidth={0}>
           <PieChart accessibilityLayer={false}>
             <Pie
+              rootTabIndex={-1}
               data={rows}
               dataKey="value"
               nameKey="symbol"
