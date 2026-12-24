@@ -99,3 +99,9 @@ Verification: **100 backend tests** and **14 desktop/mobile browser tests** pass
 The formulas and acceptance values in [PHASE7_PLAN.md](docs/PHASE7_PLAN.md) were fixed from an independent prototype before implementation. Delivered: Expected Shortfall, risk contribution with diversification effect, a correlation matrix and a rolling VaR backtest with Kupiec's test. No schema migration; existing metrics are unchanged. Risk Lab tables that scroll sideways on small screens now take keyboard focus.
 
 Verification: **115 backend tests** and **16 desktop/mobile browser tests** passed locally. Not included: beta-linked stress, breach-clustering tests, benchmark comparison, fees and slippage.
+
+## Phase 8 market-linked stress
+
+The formulas and acceptance values in [PHASE8_PLAN.md](docs/PHASE8_PLAN.md) were fixed from an independent prototype before implementation. Delivered: a market move mode in the stress lab, a sensitivity table with margins of error, and replays of three scripted falls. No schema migration; `/stress` results are unchanged.
+
+Verification: **126 backend tests** and **18 desktop/mobile browser tests** passed locally. Not included: sector or rate factors, changing sensitivities, benchmark comparison, fees and slippage.

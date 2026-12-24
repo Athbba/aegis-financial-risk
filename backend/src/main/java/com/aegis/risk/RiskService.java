@@ -1,8 +1,10 @@
 package com.aegis.risk;
 
 import com.aegis.analytics.*;
+import com.aegis.market.FactorPrices;
 import com.aegis.portfolio.PortfolioService;
 import com.aegis.shared.*;
+import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -75,6 +77,21 @@ public class RiskService {
     var returns = RiskEngine.analyze(snapshot, from, prices).returns();
     return new Backtest(
         from, date, List.of(VarBacktest.run(returns, 95), VarBacktest.run(returns, 99)));
+  }
+
+  /** Sensitivities use every price since simulation start, not the chosen lookback. */
+  public MarketStress.Result marketStress(
+      UUID user, UUID id, LocalDate date, BigDecimal movePercent) {
+    LocalDate from = portfolios.owned(user, id).getSimulationStartDate();
+    if (date == null || date.isBefore(from) || date.isAfter(SimulationCalendar.END))
+      throw DomainException.invalid("INVALID_RISK_RANGE", "Choose a dataset date.");
+    var events = repository.events(id, date);
+    var symbols = events.stream().map(ValuationEngine.Event::symbol).collect(Collectors.toSet());
+    symbols.add(FactorPrices.INDEX);
+    var prices = repository.prices(symbols, from, date);
+    var snapshot =
+        ValuationEngine.timeline(repository.funding(id), date, date, events, prices).last();
+    return MarketStress.run(snapshot, from, prices, movePercent);
   }
 
   public List<RiskEngine.StressResult> stress(UUID user, UUID id, StressRequest request) {
