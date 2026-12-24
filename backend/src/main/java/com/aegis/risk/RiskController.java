@@ -1,6 +1,7 @@
 package com.aegis.risk;
 
 import com.aegis.auth.CurrentUser;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.security.core.Authentication;
@@ -50,6 +51,15 @@ public class RiskController {
       @PathVariable UUID id,
       @RequestParam(defaultValue = "2025-12-31") LocalDate date) {
     return risk.backtest(auth.id(user), id, date);
+  }
+
+  @GetMapping("/market-stress")
+  MarketStress.Result marketStress(
+      Authentication user,
+      @PathVariable UUID id,
+      @RequestParam(defaultValue = "2025-12-31") LocalDate date,
+      @RequestParam(defaultValue = "-10") BigDecimal movePercent) {
+    return risk.marketStress(auth.id(user), id, date, movePercent);
   }
 
   @PostMapping("/stress")

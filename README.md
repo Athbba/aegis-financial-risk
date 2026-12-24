@@ -19,6 +19,7 @@
 - **Track performance.** See your portfolio's value on any date, profit and loss (realized and unrealized), a value-over-time chart and your cash/asset split.
 - **Measure risk.** The Risk Lab calculates volatility, Value at Risk (how much you could lose on a bad day, at 95% and 99% confidence) and your worst historical drop.
 - **Find where risk comes from.** See how bad the worst days are on average, which holdings cause the risk, how they move together, and whether past Value at Risk estimates held up.
+- **Test a market fall.** Pick a market move and each stock reacts by its own sensitivity, checked against how past falls really played out.
 - **Stress-test.** Ask "what if prices fell 25%?" or shock a single asset, and compare scenarios side by side without touching your real records.
 
 ![Risk Lab: volatility, Value at Risk, distribution of daily returns and stress scenarios](docs/images/phase3-desktop.png)
@@ -112,6 +113,7 @@ Stop with `docker compose down` (your data is kept).
 | [Market data model](docs/PHASE6_PLAN.md) | How correlated fictional prices are generated, with target ranges |
 | [Risk methodology](docs/PHASE3_RISK_SPEC.md) | Volatility, VaR and drawdown formulas with hand-calculated examples |
 | [Risk analytics](docs/PHASE7_PLAN.md) | Expected Shortfall, risk contribution, correlation and VaR backtest formulas, with acceptance values |
+| [Market-linked stress](docs/PHASE8_PLAN.md) | Market sensitivity and replay formulas, with acceptance values |
 | [API](API.md) | Endpoints, session/CSRF flow and retry rules |
 | [Data model](DATA_MODEL.md) | Tables, constraints and indexes |
 | [Decisions](DECISIONS.md) | Important design choices and the alternatives considered |

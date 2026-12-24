@@ -98,7 +98,7 @@ Two datasets are loaded side by side, and neither is ever rewritten.
 
 Analytics is bounded to 1,461 inclusive calendar days, 10,000 executions through the end date, and 100 distinct traded assets. Limits are rejected, not silently truncated. Bulk queries plus one chronological accounting pass avoid a database query per chart point. No valuation cache or precomputed snapshots are used, avoiding stale results after trades.
 
-Dividends, splits, corporate actions, interest, taxes, fees, spreads, slippage, liquidity, settlement delays, leverage, shorts, limit/open orders, FX and external market providers remain absent. All accepted simulated orders fill immediately at the documented close. Phase 3 volatility, historical VaR, drawdown and stress simulation, and Phase 7 Expected Shortfall, risk contribution, correlation and VaR backtest, are specified below. Beta-linked stress remains absent. No institution-grade risk forecasts are claimed. The existing HistoricalPriceProvider remains the seam for later licensed data with documented provenance/caching/failure rules; no paid API is required now.
+Dividends, splits, corporate actions, interest, taxes, fees, spreads, slippage, liquidity, settlement delays, leverage, shorts, limit/open orders, FX and external market providers remain absent. All accepted simulated orders fill immediately at the documented close. Phase 3 volatility, historical VaR, drawdown and stress simulation, Phase 7 Expected Shortfall, risk contribution, correlation and VaR backtest, and Phase 8 market-linked stress are specified below. No institution-grade risk forecasts are claimed. The existing HistoricalPriceProvider remains the seam for later licensed data with documented provenance/caching/failure rules; no paid API is required now.
 
 
 ## Phase 3 risk and stress assumptions
@@ -124,3 +124,11 @@ Formulas, minimum samples and acceptance values are in [PHASE7_PLAN.md](docs/PHA
 **Risk contribution** is weight × covariance with the portfolio ÷ portfolio variance. Shares sum to 100%, and a negative share offset the other holdings in that sample. The diversification effect compares portfolio volatility with the weighted sum of individual volatilities. **Correlation** is Pearson on daily returns and is undefined for a price that never moved. Both describe one sample. The synthetic data uses constant factor loadings, so its correlations do not rise in a crisis as real ones often do.
 
 **The VaR backtest** uses the full history since simulation start, not the chosen lookback. Each day's estimate comes only from the preceding 250 (95%) or 500 (99%) returns. A breach is a loss strictly above the estimate. Kupiec's test at 5% significance gives the verdict; it ignores clustering, and about five expected breaches at 99% make that verdict weak. The backtest applies current holdings to past prices, so it checks the method, not the user's realized history.
+
+## Phase 8 market-linked stress assumptions
+
+Formulas, states and acceptance values are in [PHASE8_PLAN.md](docs/PHASE8_PLAN.md). The market is the AEGIDX index fund. A holding's sensitivity (beta) is the least-squares slope of its daily returns on the index over all prices since simulation start, with at least 60 returns. The chosen market move × sensitivity is applied under the Phase 3 repricing and rounding rules, floored at −100%.
+
+The margin of error is 1.96 standard errors and assumes steady, independent errors. It describes the estimate of the average relationship, not how far one day can stray from it: the market explains about 22–58% of a v2 stock's daily movement. The generated sensitivities are constant, so a longer sample is better here; real ones change, often in a crisis. AEGIDX contains each v2 stock at 1/16 weight, which slightly raises measured sensitivity. ALTA, BRIM and COVE were generated without market risk and show no clear link.
+
+Replays apply a fall's actual moves to the selected date's holdings, beside an estimate from returns before that fall. The largest fall in the data is about 9% over two days, so larger moves extrapolate beyond the evidence.

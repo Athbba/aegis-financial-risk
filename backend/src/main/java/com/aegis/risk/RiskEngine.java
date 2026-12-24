@@ -91,7 +91,7 @@ public final class RiskEngine {
     return ValuationEngine.percent(a, b);
   }
 
-  private static List<Position> held(Snapshot s) {
+  static List<Position> held(Snapshot s) {
     return s.positions().stream().filter(p -> p.quantity().signum() > 0).toList();
   }
 
@@ -336,38 +336,42 @@ public final class RiskEngine {
           || !symbols.containsAll(scenario.overrides().keySet())) throw invalidScenario();
       checkShock(scenario.commonShockPercent());
       for (var shock : scenario.overrides().values()) checkShock(shock);
-      List<StressAsset> assets = new ArrayList<>();
-      BigDecimal total = s.cash();
-      for (var p : held) {
-        BigDecimal shock =
-            scenario.overrides().getOrDefault(p.symbol(), scenario.commonShockPercent());
-        BigDecimal price = p.valuationPrice().multiply(BigDecimal.ONE.add(shock.divide(HUNDRED)));
-        if (price.signum() < 0) throw invalidScenario();
-        BigDecimal value = p.quantity().multiply(price).setScale(2, ROUND);
-        total = total.add(value);
-        assets.add(
-            new StressAsset(
-                p.symbol(),
-                shock,
-                p.valuationPrice(),
-                price,
-                p.marketValue(),
-                value,
-                value.subtract(p.marketValue())));
-      }
-      BigDecimal change = total.subtract(s.totalValue());
-      results.add(
-          new StressResult(
-              scenario.name(),
-              scenario.commonShockPercent(),
-              s.cash(),
-              s.totalValue(),
-              total,
-              change,
-              pct(change, s.totalValue()),
-              List.copyOf(assets)));
+      results.add(reprice(s, scenario));
     }
     return List.copyOf(results);
+  }
+
+  /** Caller validates the scenario; unlike user input, an actual past move may exceed +100%. */
+  static StressResult reprice(Snapshot s, Scenario scenario) {
+    List<StressAsset> assets = new ArrayList<>();
+    BigDecimal total = s.cash();
+    for (var p : held(s)) {
+      BigDecimal shock =
+          scenario.overrides().getOrDefault(p.symbol(), scenario.commonShockPercent());
+      BigDecimal price = p.valuationPrice().multiply(BigDecimal.ONE.add(shock.divide(HUNDRED)));
+      if (price.signum() < 0) throw invalidScenario();
+      BigDecimal value = p.quantity().multiply(price).setScale(2, ROUND);
+      total = total.add(value);
+      assets.add(
+          new StressAsset(
+              p.symbol(),
+              shock,
+              p.valuationPrice(),
+              price,
+              p.marketValue(),
+              value,
+              value.subtract(p.marketValue())));
+    }
+    BigDecimal change = total.subtract(s.totalValue());
+    return new StressResult(
+        scenario.name(),
+        scenario.commonShockPercent(),
+        s.cash(),
+        s.totalValue(),
+        total,
+        change,
+        pct(change, s.totalValue()),
+        List.copyOf(assets));
   }
 
   private static void checkShock(BigDecimal s) {

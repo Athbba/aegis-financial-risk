@@ -115,3 +115,31 @@ export type StressResult = {
     gainLoss: string;
   }[];
 };
+export type Sensitivity = {
+  symbol: string;
+  sensitivity: string;
+  marginOfError: string;
+  explainedPercent: string | null;
+};
+export type MarketStress = {
+  status: string;
+  index: string;
+  from: string;
+  date: string;
+  movePercent: string;
+  observations: number;
+  minimum: number;
+  portfolio: Sensitivity | null;
+  assets: Sensitivity[];
+  linked: StressResult | null;
+  sameShock: StressResult | null;
+  replays: {
+    name: string;
+    from: string;
+    to: string;
+    marketPercent: string;
+    observations: number;
+    actual: StressResult;
+    estimated: StressResult;
+  }[];
+};

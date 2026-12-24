@@ -2173,7 +2173,22 @@ footer span:last-child {
 .backtest-panel .scenario-buttons {
   margin-top: 14px;
 }
+.stress-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.stress-mode [aria-pressed="true"],
 .backtest-panel .scenario-buttons [aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
+}
+/* Actual and estimated must sit side by side on a phone. */
+@media (max-width: 600px) {
+  .risk-lab .replays th,
+  .risk-lab .replays td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }

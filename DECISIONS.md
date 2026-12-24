@@ -53,3 +53,7 @@ Use a one-market, eight-sector factor model because every term can be explained 
 ## Phase 7: explainable tail and portfolio risk
 
 Weight the boundary observation in Expected Shortfall instead of averaging whole observations, so the tail holds exactly 1 − c of the sample and the result can never fall below VaR. Extend the summary for metrics that share its sample, but give the backtest its own endpoint: it needs full history whatever lookback is chosen, and a failure there must not hide the rest of the Risk Lab. Use a 250-day window at 95% because 500 days would keep the 2023 turbulent period in the estimate for two years; 99% needs 500 to have a tail at all. Report Kupiec's verdict in words and state its limits rather than add a clustering test in this phase.
+
+## Phase 8: market-linked stress
+
+Estimate sensitivities from persisted closes instead of reading the generator's betas, so the method works for any asset, carries a margin of error and can be checked against the known answer. Use all history rather than the chosen lookback: with constant generated betas this cut the largest error from 0.11 to 0.07. Add a separate read-only endpoint and leave `/stress` and its screen as the default, because one shock for every asset is still a useful, assumption-free question. Return the same-size uniform shock with every result so the difference is visible, and replay past falls with estimates made beforehand so users can judge the method rather than trust it.

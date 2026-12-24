@@ -92,7 +92,7 @@ class RiskIntegrationTest {
     assertThat(s.analysis().var99().usd()).isZero();
     assertThat(s.analysis().concentration()).isEqualByComparingTo(".13");
     assertThat(s.drawdown().percent()).isZero();
-    for (String endpoint : List.of("summary", "returns", "drawdown", "backtest"))
+    for (String endpoint : List.of("summary", "returns", "drawdown", "backtest", "market-stress"))
       mvc.perform(
               get("/api/portfolios/" + f.portfolio() + "/risk/" + endpoint).with(user(f.email())))
           .andExpect(status().isOk());
@@ -214,7 +214,7 @@ class RiskIntegrationTest {
   void ownershipAuthenticationAndCsrfApplyToEveryRiskEndpoint() throws Exception {
     var owner = fixture();
     var other = fixture();
-    for (String endpoint : List.of("summary", "returns", "drawdown", "backtest")) {
+    for (String endpoint : List.of("summary", "returns", "drawdown", "backtest", "market-stress")) {
       String url = "/api/portfolios/" + owner.portfolio() + "/risk/" + endpoint;
       mvc.perform(get(url).with(user(other.email()))).andExpect(status().isNotFound());
       mvc.perform(get(url)).andExpect(status().isUnauthorized());
@@ -279,6 +279,80 @@ class RiskIntegrationTest {
               get("/api/portfolios/" + cash.portfolio() + "/risk/backtest?date=" + query)
                   .with(user(cash.email())))
           .andExpect(status().isUnprocessableEntity());
+  }
+
+  @Test
+  void marketStressIsServedWithoutChangingFinancialRows() throws Exception {
+    var f = fixture();
+    buy(f, "NOVARA", "2", "2025-12-31");
+    buy(f, "FLUXIA", "3", "2025-12-31");
+    var before = financialState(f.portfolio());
+    String url = "/api/portfolios/" + f.portfolio() + "/risk/market-stress";
+    mvc.perform(get(url + "?movePercent=-20").with(user(f.email())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("COMPLETE"))
+        .andExpect(jsonPath("$.index").value("AEGIDX"))
+        .andExpect(jsonPath("$.from").value("2022-01-03"))
+        .andExpect(jsonPath("$.observations").value(1042))
+        .andExpect(jsonPath("$.assets[0].symbol").value("FLUXIA"))
+        .andExpect(jsonPath("$.assets[0].sensitivity").value("0.4372"))
+        .andExpect(jsonPath("$.assets[1].sensitivity").value("1.5780"))
+        .andExpect(jsonPath("$.linked.assets[1].shockPercent").value("-31.5600"))
+        .andExpect(jsonPath("$.sameShock.assets[1].shockPercent").value("-20"))
+        .andExpect(jsonPath("$.replays.length()").value(3))
+        .andExpect(jsonPath("$.replays[0].estimated.gainLossPercent").isString());
+    for (String query :
+        List.of(
+            "movePercent=-50.01",
+            "movePercent=51",
+            "movePercent=1.00001",
+            "date=2026-01-01",
+            "date=2021-12-31"))
+      mvc.perform(get(url + "?" + query).with(user(f.email())))
+          .andExpect(status().isUnprocessableEntity());
+    mvc.perform(get(url + "?movePercent=down").with(user(f.email())))
+        .andExpect(status().isBadRequest());
+    assertThat(financialState(f.portfolio())).isEqualTo(before);
+  }
+
+  @Test
+  void marketStressReportsEveryUnavailableState() {
+    var f = fixture();
+    var cash = risk.marketStress(f.user(), f.portfolio(), date("2025-12-31"), d("-10"));
+    assertThat(cash.status()).isEqualTo("CASH_ONLY");
+    assertThat(cash.linked().stressedValue()).isEqualByComparingTo("1000");
+    buy(f, "RSKA", "3", "2022-01-03");
+    var early = risk.marketStress(f.user(), f.portfolio(), date("2022-03-01"), d("-10"));
+    assertThat(early.status()).isEqualTo("INSUFFICIENT_OBSERVATIONS");
+    assertThat(early.observations()).isEqualTo(41);
+    assertThat(early.linked()).isNull();
+    assertThat(
+            risk.marketStress(f.user(), f.portfolio(), date("2024-01-06"), d("-10")).status())
+        .isEqualTo("MISSING_PRICES");
+    // A price that never moved has no sensitivity, so a market move leaves it alone.
+    var constant = risk.marketStress(f.user(), f.portfolio(), date("2022-06-01"), d("-10"));
+    assertThat(constant.status()).isEqualTo("COMPLETE");
+    assertThat(constant.assets().getFirst().sensitivity()).isZero();
+    assertThat(constant.assets().getFirst().explainedPercent()).isNull();
+    assertThat(constant.linked().gainLoss()).isZero();
+    assertThat(constant.replays()).isEmpty();
+    BigDecimal close =
+        jdbc.queryForObject(
+            "select close_price from historical_price where asset_symbol='AEGIDX' and"
+                + " price_date='2022-02-01'",
+            BigDecimal.class);
+    jdbc.update(
+        "delete from historical_price where asset_symbol='AEGIDX' and price_date='2022-02-01'");
+    try {
+      assertThat(
+              risk.marketStress(f.user(), f.portfolio(), date("2022-06-01"), d("-10")).status())
+          .isEqualTo("MISSING_HISTORY");
+    } finally {
+      jdbc.update(
+          "insert into historical_price(asset_symbol,price_date,close_price)"
+              + " values('AEGIDX','2022-02-01',?)",
+          close);
+    }
   }
 
   @Test

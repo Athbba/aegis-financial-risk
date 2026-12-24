@@ -17,6 +17,7 @@ import {
   ContributionPanel,
   CorrelationPanel,
 } from "./RiskInsights";
+import { MarketStressPanel } from "./MarketStress";
 const ExposureChart = lazy(() =>
   import("./RiskCharts").then((m) => ({ default: m.ExposureChart })),
 );
@@ -481,6 +482,12 @@ export function RiskLab({
                 whether breaches cluster.
               </p>
               <p>
+                A market move shocks each holding by its sensitivity × the move.
+                Sensitivity is the least-squares slope of daily returns on
+                AEGIDX over all prices since simulation start, with at least 60
+                observations. Its margin of error is 1.96 standard errors.
+              </p>
+              <p>
                 The lookback is calendar days, clipped at simulation start; the
                 first weekday is only a price baseline. Drawdown starts from the
                 first eligible equity in that window. Missing weekdays make
@@ -515,6 +522,8 @@ function StressLab({ id, data }: { id: string; data: RiskSummary }) {
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0),
     [selected, setSelected] = useState("Custom");
+  const [mode, setMode] = useState<"same" | "market">("same"),
+    [move, setMove] = useState("-10");
   const custom: Scenario = {
     name: "Custom",
     commonShockPercent: common,
@@ -577,11 +586,36 @@ function StressLab({ id, data }: { id: string; data: RiskSummary }) {
         Reprice the selected date’s quantities. Cash stays unchanged. No trades
         are executed or financial records changed.
       </p>
+      {available && (
+        <div className="stress-mode" role="group" aria-label="Stress type">
+          <button
+            className="subtle"
+            aria-pressed={mode === "same"}
+            onClick={() => setMode("same")}
+          >
+            Same shock for everything
+          </button>
+          <button
+            className="subtle"
+            aria-pressed={mode === "market"}
+            onClick={() => setMode("market")}
+          >
+            Market move
+          </button>
+        </div>
+      )}
       {!available ? (
         <Notice>
           Stress simulation unavailable: exact selected-date asset prices are
           required.
         </Notice>
+      ) : mode === "market" ? (
+        <MarketStressPanel
+          id={id}
+          date={data.date}
+          move={move}
+          onMove={setMove}
+        />
       ) : (
         <>
           <div className="stress-layout">
