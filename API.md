@@ -78,6 +78,7 @@ All endpoints below require the current session and the same owner-scoped portfo
 | `/valuation` | optional `date` (default 2025-12-31) | Dated `Snapshot` |
 | `/value-series` | required inclusive `from`, `to` | Daily calendar series with funding baseline, complete/missing day counts |
 | `/performance` | required inclusive `from`, `to` | One consistent response containing ending snapshot, endpoint-period comparison, daily series and allocation |
+| `/benchmark` | required inclusive `from`, `to` | Phase 9. `index`, `firstTradeDate` (null before any trade) and `comparison`: status, first/last closes compared, both returns, difference in points, both worst drops, tracking error (null below 30 daily returns) and daily points. Unavailable results are null with the reason in `status` |
 | `/holdings` | optional `date` | Dated marked positions, including closed positions' realized P/L |
 | `/allocation` | optional `date` | Cash/open-asset market values and percentage weights |
 

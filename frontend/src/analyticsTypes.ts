@@ -60,3 +60,28 @@ export type Performance = {
     status: "COMPLETE" | "MISSING_ENDPOINT_PRICE" | "ZERO_START_VALUE";
   };
 };
+type Drop = { percent: string; peakDate: string; troughDate: string };
+export type Comparison = {
+  status:
+    | "COMPLETE"
+    | "MISSING_VALUATIONS"
+    | "MISSING_BENCHMARK"
+    | "INSUFFICIENT_OBSERVATIONS"
+    | "ZERO_VALUE";
+  from: string | null;
+  to: string | null;
+  portfolioReturnPercent: string | null;
+  benchmarkReturnPercent: string | null;
+  differencePoints: string | null;
+  portfolioDrop: Drop | null;
+  benchmarkDrop: Drop | null;
+  trackingErrorPercent: string | null;
+  observations: number;
+  minimum: number;
+  points: { date: string; portfolio: string; benchmark: string }[];
+};
+export type Benchmark = {
+  index: string;
+  firstTradeDate: string | null;
+  comparison: Comparison;
+};

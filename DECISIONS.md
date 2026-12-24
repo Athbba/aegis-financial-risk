@@ -57,3 +57,7 @@ Weight the boundary observation in Expected Shortfall instead of averaging whole
 ## Phase 8: market-linked stress
 
 Estimate sensitivities from persisted closes instead of reading the generator's betas, so the method works for any asset, carries a margin of error and can be checked against the known answer. Use all history rather than the chosen lookback: with constant generated betas this cut the largest error from 0.11 to 0.07. Add a separate read-only endpoint and leave `/stress` and its screen as the default, because one shock for every asset is still a useful, assumption-free question. Return the same-size uniform shock with every result so the difference is visible, and replay past falls with estimates made beforehand so users can judge the method rather than trust it.
+
+## Phase 9: benchmark comparison
+
+Compare over the same dates and from the same starting value as the performance page, rather than from the first deposit, so the two always agree. Show idle cash honestly by default and offer the first trade as a one-click start, instead of silently excluding it. Use a separate endpoint so an index gap or outage cannot hide portfolio values, and leave `/performance` unchanged. Show each return beside its worst drop, because a return alone rewards risk. Leave out Sharpe-style ratios: they need a risk-free rate the simulation does not have.

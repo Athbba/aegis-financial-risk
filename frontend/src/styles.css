@@ -2192,3 +2192,52 @@ footer span:last-child {
     padding-right: 8px;
   }
 }
+
+/* Phase 9: benchmark comparison. */
+.benchmark-panel {
+  padding: 0 24px 24px;
+  margin-top: 20px;
+  min-width: 0;
+}
+.benchmark-panel .section-heading {
+  margin: 0 -24px;
+}
+.benchmark-panel > .help,
+.benchmark-panel .risk-caveat {
+  margin-top: 14px;
+}
+.benchmark-difference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 6px 0 16px;
+}
+.benchmark-difference strong {
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .benchmark-panel {
+    padding: 0 16px 18px;
+  }
+  .benchmark-panel .section-heading {
+    margin: 0 -16px;
+  }
+  .benchmark-panel th,
+  .benchmark-panel td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .benchmark-panel .row-sub {
+    max-width: 14ch;
+    margin-left: auto;
+    white-space: normal;
+  }
+}
+/* This term sits near the left edge, so its explanation opens to the right. */
+.benchmark-panel .risk-term [role="tooltip"] {
+  left: -10px;
+  right: auto;
+}
