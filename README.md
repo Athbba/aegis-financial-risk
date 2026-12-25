@@ -116,6 +116,7 @@ Stop with `docker compose down` (your data is kept).
 | Document | What's inside |
 | --- | --- |
 | [How duplicate trades are prevented](docs/IDEMPOTENT_ORDERS.md) | The retry problem, the solution and the test that proves it |
+| [Recording the demo](docs/DEMO_RECORDING.md) | Make a captioned video of a lost confirmation, a restart and one trade |
 | [Full project details](docs/PROJECT_DETAILS.md) | Every feature by phase, local development without Docker, reproduction steps |
 | [Architecture](ARCHITECTURE.md) | Modules, transaction flow, authentication, deployment boundaries |
 | [Financial assumptions](FINANCIAL_ASSUMPTIONS.md) | Rounding, FIFO formulas, synthetic data, missing prices |
