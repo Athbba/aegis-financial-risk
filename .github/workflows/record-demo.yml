@@ -1,0 +1,48 @@
+name: Record demo video
+# Manual only. This never runs on a push or pull request and is not a required check.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the application
+        run: |
+          mvn -B -ntp -f backend/pom.xml -DskipTests package
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+      - name: Browser and video tools
+        run: |
+          (cd frontend && npx playwright install --with-deps chromium)
+          sudo apt-get install -y ffmpeg
+      - name: Start the application
+        run: |
+          ./scripts/init-local.sh
+          docker compose up -d --wait db
+          docker compose -f compose.yml -f compose.prebuilt.yml up --build -d
+          ./scripts/wait-ready.sh
+      - name: Record the demo
+        run: npm --prefix frontend run demo:record
+      - name: Convert to MP4 for LinkedIn
+        working-directory: frontend/demo-output
+        run: ffmpeg -loglevel error -i aegis-duplicate-trade.webm -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart aegis-duplicate-trade.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-duplicate-trade-demo
+          path: frontend/demo-output/aegis-duplicate-trade.mp4
+          if-no-files-found: error
