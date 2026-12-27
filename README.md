@@ -138,6 +138,10 @@ Stop with `docker compose down` (your data is kept).
 
 AEGIS is an educational project, not a production financial system. It has no real market data, currencies other than USD, taxes or dividends. Its risk measures are simplified, standard textbook methods. The deployment setup has been rehearsed locally only, not launched publicly. See [PROGRESS.md](PROGRESS.md) for what is not implemented.
 
+## About this project
+
+Development is AI-assisted: I set the direction, requirements and standards, and review the results; much of the code is written with Claude Code working under that direction. [DECISIONS.md](DECISIONS.md) explains the main design choices.
+
 ## License
 
 [MIT](LICENSE)
